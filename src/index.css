@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+	color-scheme: light;
+	--color-brand-navy: #102b60;
+	--color-brand-yellow: #f4b51c;
+}
