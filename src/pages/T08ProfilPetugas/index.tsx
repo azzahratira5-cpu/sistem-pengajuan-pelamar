@@ -1,19 +1,23 @@
 import React, {useState} from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default () => {
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Petugas";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
 	const [input4, onChangeInput4] = useState('');
 	const [input5, onChangeInput5] = useState('');
 	const [input6, onChangeInput6] = useState('');
-	const [profileName, setProfileName] = useState("Rina Novita");
+	const [profileName, setProfileName] = useState(accountName);
 	const [phone, setPhone] = useState("0813 9876 5432");
 	const [photoName, setPhotoName] = useState("");
 	const [saveMessage, setSaveMessage] = useState("");
 
 	function cancelChanges() {
-		setProfileName("Rina Novita");
+		setProfileName(accountName);
 		setPhone("0813 9876 5432");
 		setPhotoName("");
 		setSaveMessage("");
@@ -140,7 +144,7 @@ export default () => {
 							<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 								<Link to="/T08ProfilPetugas" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 									<span className="text-blue-600 text-xs font-bold" >
-										RN
+										{accountInitials}
 									</span>
 								</Link>
 								<div className="flex flex-col shrink-0 items-start mr-[92px] gap-0.5">
@@ -174,7 +178,7 @@ export default () => {
 								<div className="flex items-start mb-[25px] ml-6">
 									<div className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-[18px] px-4 my-[1px] mr-[22px] rounded-[15px] border-0">
 										<span className="text-blue-600 text-lg font-bold" >
-											RN
+											{accountInitials}
 										</span>
 									</div>
 									<div className="flex flex-col shrink-0 items-start mr-[205px] gap-[5px]">

@@ -121,7 +121,6 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/zppqswlp_expires_30_days.png"} 
 								className="w-5 h-5 mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
 							<div className="flex-1 self-stretch">
 							</div>
 							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
@@ -183,7 +182,7 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</button>
-								<button type="button" onClick={() => navigate("/P08NotifikasiPelamar")} aria-label="Buka notifikasi" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0] hover:bg-blue-50">
+								<div className="hidden">
 									<img
 										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/tx3mxekx_expires_30_days.png"} 
 										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
@@ -193,7 +192,7 @@ export default () => {
 									</span>
 									<div className="bg-red-600 w-[7px] h-[7px] rounded">
 									</div>
-								</button>
+								</div>
 								<button type="button" onClick={() => navigate("/P09ProfilPelamar")} className="flex shrink-0 items-center bg-white py-[3px] rounded-lg border-0 hover:bg-slate-50">
 									<span className="flex flex-col shrink-0 items-start bg-blue-100 text-blue-600 text-xs font-bold py-2.5 px-[9px] mr-3 rounded-[10px]">
 										{initials}

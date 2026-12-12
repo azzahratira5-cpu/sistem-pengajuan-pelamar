@@ -1,8 +1,12 @@
 import React, {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default () => {
 	const navigate = useNavigate();
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Pelamar";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const [query, setQuery] = useState("");
 	const normalizedQuery = query.trim().toLocaleLowerCase();
 	const showBusinessService = !normalizedQuery || "kk".includes(normalizedQuery);
@@ -58,20 +62,6 @@ export default () => {
 							/>
 							<Link to="/P05RiwayatPengajuan" className="text-slate-600 text-[13px] hover:text-blue-600">Riwayat pengajuan</Link>
 						</div>
-						<div className="flex items-center self-stretch bg-white p-[13px] mb-[54px] rounded-lg">
-							<img
-								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/qxk6mwo2_expires_30_days.png"} 
-								className="w-5 h-5 mr-3 rounded-lg object-fill"
-							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
-							<div className="flex-1 self-stretch">
-							</div>
-							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
-								<span className="text-blue-600 text-[11px] font-bold" >
-									3
-								</span>
-							</div>
-						</div>
 						<span className="text-slate-500 text-[10px] font-bold mb-[13px]" >
 							AKUN
 						</span>
@@ -125,27 +115,16 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</div>
-								<div className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/jvkrg83g_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/P09ProfilPelamar")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											BS
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[100px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold" >
-											Budi Santoso
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px] mr-[41px]" >
 											Pelamar
@@ -177,15 +156,15 @@ export default () => {
 									</span>
 								</button>
 							</form>
-							<div className="flex items-center self-stretch mb-[31px] gap-5">
-								<div style={{ display: showBusinessService ? undefined : "none" }} className="flex flex-1 flex-col items-start bg-white py-[27px] pr-6 rounded-[10px] border border-solid border-[#DFE6F0]">
+							<div className="grid w-full grid-cols-1 gap-5 mb-[31px] lg:grid-cols-2">
+								<div style={{ display: showBusinessService ? undefined : "none" }} className="flex h-full flex-col items-start bg-white py-[27px] pr-6 rounded-[10px] border border-solid border-[#DFE6F0]">
 									<span className="text-blue-600 text-[11px] font-bold mb-[18px] ml-6" >
 										LAYANAN 01
 									</span>
 									<span className="text-[#102B60] text-2xl font-bold mb-3 ml-6" >
 										KK
 									</span>
-									<span className="text-slate-500 text-sm mb-[60px] ml-6" >
+									<span className="text-slate-500 text-sm mb-8 ml-6" >
 										Pelayanan pembuatan atau perubahan Kartu Keluarga.
 									</span>
 									<span className="text-gray-900 text-sm font-bold mb-[17px] ml-6" >
@@ -197,21 +176,21 @@ export default () => {
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
 										✓   Surat Keterangan Pindah / Pindah Datang · Wajib
 									</span>
-									<button className="flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
+									<button className="mt-auto flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
 										onClick={()=>navigate("/P03FormPengajuanLengkap", { state: { service: "KK" } })}>
 										<span className="text-white text-xs font-bold" >
 											Ajukan KK
 										</span>
 									</button>
 								</div>
-								<div style={{ display: showCertificateService ? undefined : "none" }} className="flex flex-1 flex-col items-start bg-white py-[27px] pr-6 rounded-[10px] border border-solid border-[#DFE6F0]">
+								<div style={{ display: showCertificateService ? undefined : "none" }} className="flex h-full flex-col items-start bg-white py-[27px] pr-6 rounded-[10px] border border-solid border-[#DFE6F0]">
 									<span className="text-blue-600 text-[11px] font-bold mb-[18px] ml-6" >
 										LAYANAN 02
 									</span>
 									<span className="text-[#102B60] text-2xl font-bold mb-3 ml-6" >
 										KIA
 									</span>
-									<span className="text-slate-500 text-sm mb-[60px] ml-6" >
+									<span className="text-slate-500 text-sm mb-8 ml-6" >
 										Pelayanan penerbitan Kartu Identitas Anak.
 									</span>
 									<span className="text-gray-900 text-sm font-bold mb-[17px] ml-6" >
@@ -223,13 +202,13 @@ export default () => {
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
 										✓   KK asli orang tua/wali · Wajib
 									</span>
-									<span className="text-slate-600 text-[13px] mb-[92px] ml-6" >
+									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
 										✓   KTP asli kedua orang tua/wali · Wajib
 									</span>
-									<span className="text-slate-600 text-[13px] mb-9 ml-6" >
+									<span className="text-slate-600 text-[13px] mb-8 ml-6" >
 										✓   Foto untuk anak di atas 5 tahun · Wajib
 									</span>
-									<button className="flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
+									<button className="mt-auto flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
 										onClick={()=>navigate("/P03FormPengajuanLengkap", { state: { service: "KIA" } })}>
 										<span className="text-white text-xs font-bold" >
 											Ajukan KIA

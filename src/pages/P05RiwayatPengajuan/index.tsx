@@ -85,20 +85,6 @@ export default function P05RiwayatPengajuan() {
 							/>
 							<Link to="/P05RiwayatPengajuan" className="text-blue-600 text-[13px] font-bold">Riwayat pengajuan</Link>
 						</div>
-						<div className="flex items-center self-stretch bg-white p-[13px] mb-[54px] rounded-lg">
-							<img
-								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/4kf3m2fh_expires_30_days.png"} 
-								className="w-5 h-5 mr-3 rounded-lg object-fill"
-							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
-							<div className="flex-1 self-stretch">
-							</div>
-							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
-								<span className="text-blue-600 text-[11px] font-bold" >
-									3
-								</span>
-							</div>
-						</div>
 						<span className="text-slate-500 text-[10px] font-bold mb-[13px]" >
 							AKUN
 						</span>
@@ -152,7 +138,7 @@ export default function P05RiwayatPengajuan() {
 										Cari layanan / ID pengajuan
 									</span>
 								</Link>
-								<Link to="/P08NotifikasiPelamar" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
+								<div className="hidden">
 									<img
 										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/47dvjc12_expires_30_days.png"} 
 										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
@@ -162,7 +148,7 @@ export default function P05RiwayatPengajuan() {
 									</span>
 									<div className="bg-red-600 w-[7px] h-[7px] rounded">
 									</div>
-								</Link>
+								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<Link to="/P09ProfilPelamar" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 										<span className="text-blue-600 text-xs font-bold" >

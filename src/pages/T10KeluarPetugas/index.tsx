@@ -1,7 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default function T10KeluarPetugas() {
 	const navigate = useNavigate();
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Petugas";
 	return (
 		<div className="flex flex-col bg-white">
 			<div className="self-stretch bg-[#F7F8FB] overflow-hidden">
@@ -25,7 +28,7 @@ export default function T10KeluarPetugas() {
 							Keluar dari akun?
 						</span>
 						<span className="text-slate-600 text-[13px] mb-[23px]" >
-							Anda masuk sebagai Rina Novita · Petugas.
+							Anda masuk sebagai {accountName} · Petugas.
 						</span>
 						<span className="text-slate-500 text-sm w-[463px] mb-[62px]" >
 							Pastikan hasil pemeriksaan telah disimpan sebelum keluar. Anda dapat masuk kembali melalui portal Petugas.

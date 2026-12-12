@@ -7,6 +7,8 @@ export default () => {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
 	const applications = useApplications();
+	const accountName = user?.name?.trim() || "Petugas";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const pendingApplications = applications.filter((application) => application.status === "Menunggu");
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
@@ -134,12 +136,12 @@ export default () => {
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/T08ProfilPetugas")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											RN
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[92px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold mr-5" >
-											{user?.name ?? "Petugas"}
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px]" >
 											Petugas verifikasi

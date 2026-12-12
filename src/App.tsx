@@ -13,7 +13,6 @@ import P04TinjauDanKirimPengajuan from './pages/P04TinjauDanKirimPengajuan';
 import P05RiwayatPengajuan from './pages/P05RiwayatPengajuan';
 import P06DetailDanPerbaikanDokumen from './pages/P06DetailDanPerbaikanDokumen';
 import P07PengajuanLengkap from './pages/P07PengajuanLengkap';
-import P08NotifikasiPelamar from './pages/P08NotifikasiPelamar';
 import P09ProfilPelamar from './pages/P09ProfilPelamar';
 import P10PengaturanPelamar from './pages/P10PengaturanPelamar';
 import P12DetailMenungguPemeriksaan from './pages/P12DetailMenungguPemeriksaan';
@@ -73,7 +72,6 @@ function App() {
 			<Route path="/P05RiwayatPengajuan" element={<RequireRole role="applicant"><P05RiwayatPengajuan /></RequireRole>} />
 			<Route path="/P06DetailDanPerbaikanDokumen" element={<RequireRole role="applicant"><P06DetailDanPerbaikanDokumen /></RequireRole>} />
 			<Route path="/P07PengajuanLengkap" element={<RequireRole role="applicant"><P07PengajuanLengkap /></RequireRole>} />
-			<Route path="/P08NotifikasiPelamar" element={<RequireRole role="applicant"><P08NotifikasiPelamar /></RequireRole>} />
 			<Route path="/P09ProfilPelamar" element={<RequireRole role="applicant"><P09ProfilPelamar /></RequireRole>} />
 			<Route path="/P10PengaturanPelamar" element={<RequireRole role="applicant"><P10PengaturanPelamar /></RequireRole>} />
 			<Route path="/P12DetailMenungguPemeriksaan" element={<RequireRole role="applicant"><P12DetailMenungguPemeriksaan /></RequireRole>} />

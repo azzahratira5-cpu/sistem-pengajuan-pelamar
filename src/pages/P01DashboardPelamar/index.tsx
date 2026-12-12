@@ -7,6 +7,8 @@ export default () => {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
 	const applications = useApplications().filter((application) => !user || application.applicantEmail === user.email);
+	const accountName = user?.name?.trim() || "Pelamar";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const correction = applications.find((application) => application.status === "Kurang");
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
@@ -58,20 +60,6 @@ export default () => {
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
 							/>
 							<Link to="/P05RiwayatPengajuan" className="text-slate-600 text-[13px] hover:text-blue-600">Riwayat pengajuan</Link>
-						</div>
-						<div className="flex items-center self-stretch bg-white p-[13px] mb-[54px] rounded-lg">
-							<img
-								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/o7jdnp4r_expires_30_days.png"} 
-								className="w-5 h-5 mr-3 rounded-lg object-fill"
-							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
-							<div className="flex-1 self-stretch">
-							</div>
-							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
-								<span className="text-blue-600 text-[11px] font-bold" >
-									3
-								</span>
-							</div>
 						</div>
 						<span className="text-slate-500 text-[10px] font-bold mb-[13px]" >
 							AKUN
@@ -126,27 +114,16 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</div>
-								<div className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/hhmz19py_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/P09ProfilPelamar")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											BS
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[100px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold" >
-											{user?.name ?? "Pelamar"}
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px] mr-[41px]" >
 											Pelamar

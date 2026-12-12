@@ -9,6 +9,8 @@ export default () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Petugas";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const { applications, loading } = useApplicationData();
 	const applicationId = (location.state as { applicationId?: string } | null)?.applicationId;
 	const selectedApplication = applications.find((application) => application.id === applicationId);
@@ -19,7 +21,9 @@ export default () => {
 		pernyataan: "Surat Pernyataan Usaha",
 		foto: "Foto Lokasi Usaha",
 	};
-	const uploadedDocuments = Object.entries(selectedApplication?.documents ?? {}).filter(([, fileName]) => Boolean(fileName));
+	const uploadedDocuments = Object.entries(selectedApplication?.documents ?? {}).filter(([key, fileName]) =>
+		Boolean(fileName) && (key !== "pernyataan" || selectedApplication?.service !== "KK")
+	);
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
@@ -153,7 +157,7 @@ export default () => {
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/T08ProfilPetugas")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											RN
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[92px] gap-0.5">
@@ -381,48 +385,6 @@ export default () => {
 												value={input9}
 												onChange={(event)=>onChangeInput9(event.target.value)}
 												className="flex-1 self-stretch text-orange-800 bg-white text-xs py-[9px] px-3 rounded-md border border-solid border-[#DFE6F0]"
-											/>
-										</div>
-									</div>
-									<div className="flex flex-col items-start self-stretch bg-white py-[15px] rounded-[10px] border border-solid border-[#DFE6F0]">
-										<div className="flex items-center self-stretch mb-[1px] ml-5 mr-14">
-											<span className="text-gray-900 text-[15px] font-bold" >
-												Surat Pernyataan Usaha
-											</span>
-											<div className="flex-1 self-stretch">
-											</div>
-											<button className="flex flex-col shrink-0 items-start bg-green-100 text-left py-[5px] px-3 mr-[113px] rounded-md border-0"
-												onClick={()=>alert("Pressed!")}>
-												<span className="text-green-800 text-[11px] font-bold" >
-													Lengkap
-												</span>
-											</button>
-											<span className="text-blue-600 text-[11px] font-bold" >
-												Lihat Dokumen ↗   ↓ Unduh
-											</span>
-										</div>
-										<span className="text-slate-500 text-[10px] mb-3.5 ml-5" >
-											Wajib
-										</span>
-										<div className="flex items-center mb-[7px] ml-5">
-											<span className="text-slate-500 text-[11px] mr-[171px]" >
-												Status
-											</span>
-											<span className="text-slate-500 text-[11px]" >
-												Komentar
-											</span>
-										</div>
-										<div className="flex items-center self-stretch mx-5 gap-[22px]">
-											<div className="flex flex-col shrink-0 items-start bg-white py-[9px] pl-3 pr-[101px] rounded-md border border-solid border-[#DFE6F0]">
-												<span className="text-slate-600 text-xs" >
-													Lengkap     ▾
-												</span>
-											</div>
-											<input
-												placeholder="Tulis komentar untuk Pelamar..."
-												value={input10}
-												onChange={(event)=>onChangeInput10(event.target.value)}
-												className="flex-1 self-stretch text-slate-500 bg-white text-xs py-[9px] px-3 rounded-md border border-solid border-[#DFE6F0]"
 											/>
 										</div>
 									</div>

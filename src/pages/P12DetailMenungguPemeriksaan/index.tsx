@@ -1,6 +1,10 @@
 import React, {useState} from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default function P12DetailMenungguPemeriksaan() {
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Pelamar";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
@@ -58,7 +62,6 @@ export default function P12DetailMenungguPemeriksaan() {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/zihkk585_expires_30_days.png"} 
 								className="w-5 h-5 mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
 							<div className="flex-1 self-stretch">
 							</div>
 							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
@@ -120,7 +123,7 @@ export default function P12DetailMenungguPemeriksaan() {
 										Cari layanan / ID pengajuan
 									</span>
 								</Link>
-								<Link to="/P08NotifikasiPelamar" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
+								<div className="hidden">
 									<img
 										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/3nwsmcs9_expires_30_days.png"} 
 										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
@@ -130,16 +133,16 @@ export default function P12DetailMenungguPemeriksaan() {
 									</span>
 									<div className="bg-red-600 w-[7px] h-[7px] rounded">
 									</div>
-								</Link>
+								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<Link to="/P09ProfilPelamar" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 										<span className="text-blue-600 text-xs font-bold" >
-											BS
+											{accountInitials}
 										</span>
 									</Link>
 									<div className="flex flex-col shrink-0 items-start mr-[100px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold" >
-											Budi Santoso
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px] mr-[41px]" >
 											Pelamar
@@ -174,7 +177,7 @@ export default function P12DetailMenungguPemeriksaan() {
 							<div className="flex flex-col items-start self-stretch bg-white pt-[18px] mb-6 rounded-[10px] border border-solid border-[#DFE6F0]">
 								<div className="flex items-start mb-1.5 ml-[22px]">
 									<span className="text-[#102B60] text-lg font-bold mr-[602px]" >
-										Budi Santoso
+										{accountName}
 									</span>
 									<span className="text-slate-500 text-[13px] mt-3" >
 										Dikirim 12 Nov 2026, 09.10 WIB
@@ -221,17 +224,6 @@ export default function P12DetailMenungguPemeriksaan() {
 									</span>
 									<button type="button" className="text-blue-600 text-xs font-bold" onClick={() => setLocalMessage("Demo lokal: lampiran sumber tidak tersedia untuk dibuka atau diunduh.")}>Lihat / Unduh</button>
 								</div>
-								<div className="flex items-center self-stretch mb-[33px] ml-[22px]">
-									<span className="text-slate-700 text-[13px]" >
-										Surat Pernyataan Usaha
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-500 text-xs mr-[244px]" >
-										Menunggu pemeriksaan
-									</span>
-									<button type="button" className="text-blue-600 text-xs font-bold" onClick={() => setLocalMessage("Demo lokal: lampiran sumber tidak tersedia untuk dibuka atau diunduh.")}>Lihat / Unduh</button>
-								</div>
 								<div className="flex items-center self-stretch mb-[50px] ml-[22px]">
 									<span className="text-slate-700 text-[13px]" >
 										Foto Lokasi Usaha
@@ -250,11 +242,11 @@ export default function P12DetailMenungguPemeriksaan() {
 										← Kembali ke riwayat
 									</span>
 								</Link>
-								<Link to="/P08NotifikasiPelamar" className="flex flex-col shrink-0 items-start bg-blue-600 text-left py-3 px-[46px] rounded-[7px] border-0">
+								<div className="hidden">
 									<span className="text-white text-xs font-bold" >
 										Buka pusat notifikasi
 									</span>
-								</Link>
+								</div>
 							</div>
 							{localMessage && <p className="mb-3 text-xs text-blue-700" role="status">{localMessage}</p>}
 							<span className="text-slate-500 text-xs" >

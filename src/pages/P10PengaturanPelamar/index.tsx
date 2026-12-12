@@ -2,7 +2,7 @@ import React, {useState} from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 export default function P10PengaturanPelamar() {
-	const { user, updateEmailNotifications, changePassword } = useAuth();
+	const { user, changePassword } = useAuth();
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
@@ -13,20 +13,7 @@ export default function P10PengaturanPelamar() {
 	const [input8, onChangeInput8] = useState('');
 	const [currentPassword, setCurrentPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
-	const [preferences, setPreferences] = useState([true, true, true, user?.emailNotifications ?? true, true]);
 	const [settingsMessage, setSettingsMessage] = useState("");
-	const togglePreference = async (index: number) => {
-		const nextEnabled = !preferences[index];
-		setPreferences((current) => current.map((enabled, item) => item === index ? !enabled : enabled));
-		if (index !== 3) return;
-		try {
-			await updateEmailNotifications(nextEnabled);
-			setSettingsMessage("Preferensi notifikasi email tersimpan di server.");
-		} catch (error) {
-			setPreferences((current) => current.map((enabled, item) => item === index ? !enabled : enabled));
-			setSettingsMessage(error instanceof Error ? error.message : "Preferensi email gagal disimpan.");
-		}
-	};
 	const savePassword = async () => {
 		if (!currentPassword || input7.length < 8 || !/[a-z]/.test(input7) || !/[A-Z]/.test(input7) || !/[0-9]/.test(input7)) {
 			setSettingsMessage("Isi kata sandi saat ini dan gunakan minimal 8 karakter dengan huruf besar, kecil, dan angka.");
@@ -89,20 +76,6 @@ export default function P10PengaturanPelamar() {
 							/>
 							<Link to="/P05RiwayatPengajuan" className="text-slate-600 text-[13px] hover:text-blue-600">Riwayat pengajuan</Link>
 						</div>
-						<div className="flex items-center self-stretch bg-white p-[13px] mb-[54px] rounded-lg">
-							<img
-								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/csuxpn37_expires_30_days.png"} 
-								className="w-5 h-5 mr-3 rounded-lg object-fill"
-							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
-							<div className="flex-1 self-stretch">
-							</div>
-							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
-								<span className="text-blue-600 text-[11px] font-bold" >
-									3
-								</span>
-							</div>
-						</div>
 						<span className="text-slate-500 text-[10px] font-bold mb-[13px]" >
 							AKUN
 						</span>
@@ -156,17 +129,6 @@ export default function P10PengaturanPelamar() {
 										Cari layanan / ID pengajuan
 									</span>
 								</Link>
-								<Link to="/P08NotifikasiPelamar" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/xenbz13m_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</Link>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<Link to="/P09ProfilPelamar" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 										<span className="text-blue-600 text-xs font-bold" >
@@ -197,10 +159,10 @@ export default function P10PengaturanPelamar() {
 								Pengaturan akun
 							</span>
 							<span className="text-slate-500 text-sm mb-[41px]" >
-								Kelola keamanan akun dan preferensi notifikasi Anda.
+								Kelola keamanan akun Anda.
 							</span>
 							<div className="flex items-center self-stretch mb-[25px] gap-6">
-								<div className="flex flex-1 flex-col items-start bg-white py-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
+								<div className="flex w-full flex-col items-start bg-white py-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 									<span className="text-[#102B60] text-lg font-bold mb-3.5 ml-[22px]" >
 										Keamanan akun
 									</span>
@@ -243,50 +205,6 @@ export default function P10PengaturanPelamar() {
 												Simpan kata sandi
 											</span>
 										</button>
-									</div>
-								</div>
-								<div className="flex flex-1 flex-col items-start bg-white py-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
-									<span className="text-[#102B60] text-lg font-bold mb-[27px] ml-[22px]" >
-										Preferensi notifikasi
-									</span>
-									<span className="text-slate-500 text-[10px] font-bold mb-[19px] ml-[22px]" >
-										JENIS PEMBARUAN
-									</span>
-									<div className="flex justify-between items-center self-stretch mb-[31px] mx-[22px]">
-										<span className="text-slate-700 text-[13px]" >
-											Perubahan status pengajuan
-										</span>
-										<button type="button" role="switch" aria-checked={preferences[0]} aria-label="Perubahan status pengajuan" onClick={() => togglePreference(0)} className={`shrink-0 py-[3px] rounded-[11px] ${preferences[0] ? "bg-blue-600 pl-[18px] pr-[3px]" : "bg-slate-300 pl-[3px] pr-[18px]"}`}><span className="block bg-white w-[15px] h-[15px] rounded-lg" /></button>
-									</div>
-									<div className="flex justify-between items-center self-stretch mb-[31px] mx-[22px]">
-										<span className="text-slate-700 text-[13px]" >
-											Komentar &amp; permintaan perbaikan
-										</span>
-										<button type="button" role="switch" aria-checked={preferences[1]} aria-label="Komentar dan permintaan perbaikan" onClick={() => togglePreference(1)} className={`shrink-0 py-[3px] rounded-[11px] ${preferences[1] ? "bg-blue-600 pl-[18px] pr-[3px]" : "bg-slate-300 pl-[3px] pr-[18px]"}`}><span className="block bg-white w-[15px] h-[15px] rounded-lg" /></button>
-									</div>
-									<div className="flex justify-between items-center self-stretch mb-[41px] mx-[22px]">
-										<span className="text-slate-700 text-[13px]" >
-											Hasil pengajuan lengkap
-										</span>
-										<button type="button" role="switch" aria-checked={preferences[2]} aria-label="Hasil pengajuan lengkap" onClick={() => togglePreference(2)} className={`shrink-0 py-[3px] rounded-[11px] ${preferences[2] ? "bg-blue-600 pl-[18px] pr-[3px]" : "bg-slate-300 pl-[3px] pr-[18px]"}`}><span className="block bg-white w-[15px] h-[15px] rounded-lg" /></button>
-									</div>
-									<span className="text-slate-500 text-[10px] font-bold mb-[21px] ml-[22px]" >
-										KANAL PENGIRIMAN
-									</span>
-									<div className="flex items-center self-stretch mb-[53px] mx-[22px]">
-										<span className="text-slate-600 text-[13px] mr-[119px]" >
-											Email · {user?.email ?? "belum terhubung"}
-										</span>
-										<button type="button" role="switch" aria-checked={preferences[3]} aria-label="Kirim notifikasi email" onClick={() => togglePreference(3)} className={`shrink-0 py-[3px] mr-[70px] rounded-[11px] ${preferences[3] ? "bg-blue-600 pl-[18px] pr-[3px]" : "bg-slate-300 pl-[3px] pr-[18px]"}`}><span className="block bg-white w-[15px] h-[15px] rounded-lg" /></button>
-										<span className="text-slate-600 text-[13px]" >
-											Browser
-										</span>
-										<div className="flex-1 self-stretch">
-										</div>
-										<button type="button" role="switch" aria-checked={preferences[4]} aria-label="Kirim notifikasi browser" onClick={() => togglePreference(4)} className={`shrink-0 py-[3px] rounded-[11px] ${preferences[4] ? "bg-blue-600 pl-[18px] pr-[3px]" : "bg-slate-300 pl-[3px] pr-[18px]"}`}><span className="block bg-white w-[15px] h-[15px] rounded-lg" /></button>
-									</div>
-									<div className="flex flex-col items-end self-stretch">
-										<span className="mr-[22px] text-slate-500 text-xs">Preferensi email disimpan otomatis ke server saat diubah.</span>
 									</div>
 								</div>
 							</div>

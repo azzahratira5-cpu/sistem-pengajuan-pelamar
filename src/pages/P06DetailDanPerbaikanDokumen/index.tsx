@@ -116,7 +116,6 @@ export default function P06DetailDanPerbaikanDokumen() {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/hsptevgz_expires_30_days.png"} 
 								className="w-5 h-5 mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
 							<div className="flex-1 self-stretch">
 							</div>
 							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
@@ -178,7 +177,7 @@ export default function P06DetailDanPerbaikanDokumen() {
 										Cari layanan / ID pengajuan
 									</span>
 								</Link>
-								<Link to="/P08NotifikasiPelamar" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
+								<div className="hidden">
 									<img
 										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/rw2v3cgk_expires_30_days.png"} 
 										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
@@ -188,7 +187,7 @@ export default function P06DetailDanPerbaikanDokumen() {
 									</span>
 									<div className="bg-red-600 w-[7px] h-[7px] rounded">
 									</div>
-								</Link>
+								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<Link to="/P09ProfilPelamar" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 										<span className="text-blue-600 text-xs font-bold" >
@@ -348,7 +347,7 @@ export default function P06DetailDanPerbaikanDokumen() {
 										Hari ini · 09.50
 									</span>
 									<span className="text-slate-600 text-xs mb-[35px]" >
-										NPWP &amp; pernyataan lengkap.
+										Dokumen yang dipilih telah diperiksa.
 									</span>
 									<span className="text-slate-500 text-[11px] mb-2" >
 										Hari ini · 09.15
@@ -366,29 +365,6 @@ export default function P06DetailDanPerbaikanDokumen() {
 							</div>
 							<div className="flex items-start self-stretch py-1.5 mb-10 gap-6">
 								<div className="flex flex-1 flex-col gap-[17px]">
-									<div className="flex flex-col items-start self-stretch bg-white pt-3.5 rounded-[10px] border border-solid border-[#DFE6F0]">
-										<div className="flex items-center mb-1 ml-5">
-											<span className="text-gray-900 text-sm font-bold mr-[367px]" >
-												Surat Pernyataan Usaha
-											</span>
-											<div className="flex flex-col shrink-0 items-start bg-green-100 py-[5px] pl-3 pr-6 rounded-md">
-												<span className="text-green-800 text-[10px] font-bold" >
-													Lengkap
-												</span>
-											</div>
-										</div>
-										<span className="text-slate-500 text-[10px] mb-[19px] ml-5" >
-											Wajib
-										</span>
-										<div className="flex justify-between items-center self-stretch mb-[33px] ml-5">
-											<span className="text-slate-600 text-xs" >
-												Pernyataan_Usaha.pdf · 720 KB
-											</span>
-											<button type="button" className="text-blue-600 text-xs font-bold" onClick={() => void downloadDocument("pernyataan")}>Lihat / Unduh</button>
-											<div className="w-[175px] h-[17px]">
-											</div>
-										</div>
-									</div>
 									<div className="flex flex-col items-start self-stretch bg-white py-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<div className="flex justify-between items-center self-stretch mb-1 ml-5 mr-[93px]">
 											<span className="text-gray-900 text-sm font-bold" >

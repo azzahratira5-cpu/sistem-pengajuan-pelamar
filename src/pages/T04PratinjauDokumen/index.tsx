@@ -1,6 +1,10 @@
 import React, {useState} from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default () => {
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Petugas";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const [input1, onChangeInput1] = useState('');
 	const [zoom, setZoom] = useState(100);
 	const [rotation, setRotation] = useState(0);
@@ -176,12 +180,12 @@ export default () => {
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<Link to="/T08ProfilPetugas" className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0">
 										<span className="text-blue-600 text-xs font-bold" >
-											RN
+											{accountInitials}
 										</span>
 									</Link>
 									<div className="flex flex-col shrink-0 items-start mr-[92px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold mr-5" >
-											Rina Novita
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px]" >
 											Petugas verifikasi

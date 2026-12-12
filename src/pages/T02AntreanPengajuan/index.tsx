@@ -2,8 +2,12 @@ import React, {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useApplications } from "../../data/applicationStore";
+import { useAuth } from "../../auth/AuthContext";
 export default () => {
 	const navigate = useNavigate();
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Petugas";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const applications = useApplications();
 	const [statusFilter, setStatusFilter] = useState("Semua");
 	const [serviceFilter, setServiceFilter] = useState("Semua layanan");
@@ -171,12 +175,12 @@ export default () => {
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/T08ProfilPetugas")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											RN
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[92px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold mr-5" >
-											Rina Novita
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px]" >
 											Petugas verifikasi

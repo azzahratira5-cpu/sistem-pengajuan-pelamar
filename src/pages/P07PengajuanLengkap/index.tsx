@@ -1,8 +1,12 @@
 import React, {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 export default () => {
 	const navigate = useNavigate();
+	const { user } = useAuth();
+	const accountName = user?.name?.trim() || "Pelamar";
+	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
@@ -61,7 +65,6 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/6b9g32ls_expires_30_days.png"} 
 								className="w-5 h-5 mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
 							<div className="flex-1 self-stretch">
 							</div>
 							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
@@ -123,27 +126,16 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</div>
-								<div className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/l5z7p8qu_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/P09ProfilPelamar")}>
 										<span className="text-blue-600 text-xs font-bold" >
-											BS
+											{accountInitials}
 										</span>
 									</button>
 									<div className="flex flex-col shrink-0 items-start mr-[100px] gap-0.5">
 										<span className="text-gray-900 text-[13px] font-bold" >
-											Budi Santoso
+											{accountName}
 										</span>
 										<span className="text-slate-500 text-[11px] mr-[41px]" >
 											Pelamar
@@ -200,10 +192,10 @@ export default () => {
 										Nomor pengajuan\nSK-2026-0089
 									</span>
 									<span className="text-slate-600 text-xs w-20" >
-										Nama Pelamar\nBudi Santoso
+										Nama Pelamar\n{accountName}
 									</span>
 									<span className="text-slate-600 text-xs w-[78px]" >
-										Diperiksa oleh\nRina Novita
+										Diperiksa oleh\nPetugas verifikasi
 									</span>
 									<span className="text-slate-600 text-xs w-[107px]" >
 										Selesai\n16 Nov 2026, 14.30
@@ -278,7 +270,7 @@ export default () => {
 										15 Nov · 10.05
 									</span>
 									<span className="text-green-800 text-xs mb-[29px]" >
-										✓  Pemeriksaan oleh Rina Novita
+										✓  Pemeriksaan oleh Petugas verifikasi
 									</span>
 									<span className="text-slate-500 text-[11px] mb-[7px]" >
 										14 Nov · 09.12

@@ -224,20 +224,6 @@ export default () => {
 							/>
 							<Link to="/P05RiwayatPengajuan" className="text-slate-600 text-[13px] hover:text-blue-600">Riwayat pengajuan</Link>
 						</div>
-						<div className="flex items-center self-stretch bg-white p-[13px] mb-[54px] rounded-lg">
-							<img
-								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/tqrc3dld_expires_30_days.png"} 
-								className="w-5 h-5 mr-3 rounded-lg object-fill"
-							/>
-							<Link to="/P08NotifikasiPelamar" className="text-slate-600 text-[13px] hover:text-blue-600">Notifikasi</Link>
-							<div className="flex-1 self-stretch">
-							</div>
-							<div className="flex flex-col shrink-0 items-start bg-blue-100 py-0.5 px-2 rounded-[5px]">
-								<span className="text-blue-600 text-[11px] font-bold" >
-									3
-								</span>
-							</div>
-						</div>
 						<span className="text-slate-500 text-[10px] font-bold mb-[13px]" >
 							AKUN
 						</span>
@@ -248,7 +234,7 @@ export default () => {
 							/>
 							<Link to="/P09ProfilPelamar" className="flex-1 self-stretch text-slate-600 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Profil saya</Link>
 						</div>
-						<div className="flex items-center self-stretch bg-white mb-[647px] rounded-lg">
+						<div className="flex items-center self-stretch bg-white mb-[247px] rounded-lg">
 							<img
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/i1jub0zg_expires_30_days.png"} 
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
@@ -291,7 +277,7 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</button>
-								<button type="button" onClick={() => navigate("/P08NotifikasiPelamar")} aria-label="Buka notifikasi" className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0] hover:bg-blue-50">
+								<div className="hidden">
 									<img
 										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/l9cs2smu_expires_30_days.png"} 
 										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
@@ -301,7 +287,7 @@ export default () => {
 									</span>
 									<div className="bg-red-600 w-[7px] h-[7px] rounded">
 									</div>
-								</button>
+								</div>
 								<button type="button" onClick={() => navigate("/P09ProfilPelamar")} className="flex shrink-0 items-center bg-white py-[3px] rounded-lg border-0 hover:bg-slate-50">
 									<span className="flex flex-col shrink-0 items-start bg-blue-100 text-blue-600 text-xs font-bold py-2.5 px-[9px] mr-3 rounded-[10px]">
 										{applicantInitials}
@@ -346,23 +332,15 @@ export default () => {
 									3 Tinjau &amp; kirim
 								</button>
 							</nav>
-							<div className="flex items-start self-stretch mb-[17px] gap-6">
+							<div className="application-form-layout flex items-start self-stretch mb-[17px] gap-6">
 								<div className="flex flex-1 flex-col items-start">
-									<div className="flex flex-col items-start self-stretch bg-white py-[19px] pr-5 mb-[27px] rounded-[10px] border border-solid border-[#DFE6F0]">
+									<div className="flex flex-col items-start self-stretch bg-white p-5 mb-[27px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<span className="text-[#102B60] text-[17px] font-bold mb-[17px] ml-5" >
 											Data Pelamar
 										</span>
-										<div className="flex justify-between items-center self-stretch mb-2 ml-5">
-											<span className="text-slate-600 text-xs" >
+										<div className="grid w-full grid-cols-1 gap-4 px-5 mb-[11px] md:grid-cols-2">
+											<label className="grid gap-2 text-slate-600 text-xs">
 												Nama lengkap
-											</span>
-											<span className="text-slate-600 text-xs" >
-												Nomor telepon
-											</span>
-											<div className="w-20 h-[17px]">
-											</div>
-										</div>
-										<div className="flex items-center self-stretch mb-[11px] ml-5 gap-5">
 											<input
 												type="text"
 												value={applicantName}
@@ -371,16 +349,20 @@ export default () => {
 												aria-required="true"
 												className="flex-1 self-stretch cursor-not-allowed text-slate-500 bg-slate-100 text-xs p-3 rounded-[7px] border border-solid border-[#DFE6F0]"
 											/>
+											</label>
+											<label className="grid gap-2 text-slate-600 text-xs">
+												Nomor telepon
 											<input
 												type="tel"
 												placeholder="0812 3456 7890"
 												value={phone}
 												onChange={(event)=>setPhone(event.target.value)}
 												aria-required="true"
-												className="flex-1 self-stretch text-slate-700 bg-slate-50 text-xs p-3 rounded-[7px] border border-solid border-[#DFE6F0]"
+												className="w-full text-slate-700 bg-slate-50 text-xs p-3 rounded-[7px] border border-solid border-[#DFE6F0]"
 											/>
+											</label>
 										</div>
-										<div className="flex items-center gap-1 text-slate-500 text-[11px] ml-5">
+										<div className="flex items-center gap-1 text-slate-500 text-[11px] px-5">
 											<span>Data diambil dari profil.</span>
 											<Link to="/P09ProfilPelamar" className="text-blue-600 hover:underline">Ubah profil ↗</Link>
 										</div>
@@ -388,58 +370,58 @@ export default () => {
 									<span className="text-gray-900 text-lg font-bold mb-[13px]" >
 										Checklist dokumen
 									</span>
-									<div className="flex flex-col items-start self-stretch bg-white py-3 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
-										<div className="flex items-center mb-3.5 ml-[19px]">
-											<span className="text-gray-900 text-sm font-bold mr-[514px]" >
+									<div className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
+										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
+											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
 												{service === "KIA" ? "1. Fotocopy Kutipan Akta Kelahiran" : "1. Buku Nikah / Kutipan Akta Perkawinan atau Akta Perceraian"}
 											</span>
-											<span className="text-red-700 text-[10px]" >
+											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 												Wajib *
 											</span>
 										</div>
-										<div className="flex items-center mb-2 ml-[19px] gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("ktp", event)}>
+										<div className="flex flex-wrap items-center mb-1 ml-1 gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("ktp", event)}>
 											{uploadedFiles.ktp
 												? <><span className="text-slate-600 text-[11px]">{uploadedFiles.ktp.name}</span>{renderFileActions("ktp", uploadedFiles.ktp)}</>
 												: <>{renderUploadButton("ktp", "↑ Pilih berkas")}<span className="text-slate-500 text-[11px]">atau seret berkas ke sini · PDF/JPG, maks. 2 MB</span></>}
 										</div>
-										{uploadErrors.ktp && <span role="alert" className="text-red-700 text-[10px] ml-[19px]">{uploadErrors.ktp}</span>}
+										{uploadErrors.ktp && <span role="alert" className="text-red-700 text-[10px] ml-1">{uploadErrors.ktp}</span>}
 									</div>
-									<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start self-stretch bg-white py-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
-										<div className="flex items-center mb-3.5 ml-[19px]">
-											<span className="text-gray-900 text-sm font-bold mr-[559px]" >
+									<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
+										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
+											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
 												{service === "KIA" ? "2. KK asli orang tua/wali" : "2. KTP"}
 											</span>
-											<span className="text-red-700 text-[10px]" >
+											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 												Wajib *
 											</span>
 										</div>
-										<div className="flex items-center mb-[15px] ml-[19px]">
+										<div className="flex flex-wrap items-center mb-2 ml-1 gap-3">
 											{uploadedFiles.npwp
 												? <><div className="flex flex-col shrink-0 items-start bg-blue-50 py-[5px] px-3 mr-[13px] rounded-md"><span className="text-blue-600 text-[10px] font-bold">Siap dikirim</span></div><span className="text-slate-600 text-xs mr-auto">{uploadedFiles.npwp.name}</span>{renderFileActions("npwp", uploadedFiles.npwp)}</>
 												: <>{renderUploadButton("npwp", "↑ Pilih berkas")}<span className="text-slate-500 text-[11px] ml-3">PDF/JPG, maks. 2 MB</span></>}
 										</div>
-										<span className={uploadedFiles.npwp ? "text-green-700 text-[11px] ml-[19px]" : "text-amber-700 text-[11px] ml-[19px]"}>
+										<span className={uploadedFiles.npwp ? "text-green-700 text-[11px] ml-1" : "text-amber-700 text-[11px] ml-1"}>
 										{uploadedFiles.npwp ? (uploadedFiles.npwp.file ? "✓ Berkas dipilih di browser ini" : "✓ Berkas contoh demo tersedia") : "Berkas belum dipilih"}
 										</span>
 									</div>
-									<div className="flex flex-col items-start self-stretch bg-white pt-3.5 pr-[92px] rounded-[10px] border border-solid border-[#DFE6F0]">
-										<div className="flex justify-between items-center self-stretch mb-3.5 ml-[19px]">
-											<span className="text-gray-900 text-sm font-bold" >
+									<div className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
+										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
+											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
 												{service === "KIA" ? "3. KTP asli kedua orang tua/wali" : "2. Surat Keterangan Pindah / Pindah Datang"}
 											</span>
-											<span className="text-red-700 text-[10px]" >
+											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 												Wajib *
 											</span>
 										</div>
-										<div className="flex items-center mb-[34px] ml-[19px] gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("domisili", event)}>
+										<div className="flex flex-wrap items-center mb-1 ml-1 gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("domisili", event)}>
 											{uploadedFiles.domisili
 												? <><span className="text-slate-600 text-[11px]">{uploadedFiles.domisili.name}</span>{renderFileActions("domisili", uploadedFiles.domisili)}</>
 												: <>{renderUploadButton("domisili", "↑ Pilih berkas")}<span className="text-slate-500 text-[11px]">atau seret berkas ke sini · PDF/JPG, maks. 2 MB</span></>}
 										</div>
-										{uploadErrors.domisili && <span role="alert" className="text-red-700 text-[10px] ml-[19px]">{uploadErrors.domisili}</span>}
+										{uploadErrors.domisili && <span role="alert" className="text-red-700 text-[10px] ml-1">{uploadErrors.domisili}</span>}
 									</div>
 								</div>
-								<div className="flex flex-col w-[338px] gap-5">
+								<div className="application-summary flex flex-col w-[338px] gap-5">
 									<div className="flex flex-col items-start self-stretch bg-white py-[23px] pr-5 rounded-[10px] border border-solid border-[#DFE6F0]">
 										<span className="text-[#102B60] text-[19px] font-bold mb-[7px] ml-5" >
 											{service}
@@ -477,56 +459,38 @@ export default () => {
 									</div>
 								</div>
 							</div>
-							<div style={{ display: service === "KIA" ? "none" : "flex" }} className="flex flex-col items-start bg-white w-[766px] py-4 pl-[19px] pr-[99px] mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
-								<div className="flex items-center mb-3.5">
-									<span className="text-gray-900 text-sm font-bold mr-[438px]" >
-										4. Surat Pernyataan Usaha
+							<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
+								<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
+									<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
+										4. Foto anak untuk usia di atas 5 tahun
 									</span>
-									<span className="text-red-700 text-[10px]" >
+									<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 										Wajib *
 									</span>
 								</div>
-								<div className="flex items-center mb-[15px] gap-3">
-									{uploadedFiles.pernyataan
-										? <><div className="flex flex-col shrink-0 items-start bg-blue-50 py-[5px] px-3 rounded-md"><span className="text-blue-600 text-[10px] font-bold">Siap dikirim</span></div><span className="text-slate-600 text-xs mr-auto">{uploadedFiles.pernyataan.name}</span>{renderFileActions("pernyataan", uploadedFiles.pernyataan)}</>
-										: <>{renderUploadButton("pernyataan", "↑ Pilih berkas")}<span className="text-slate-500 text-[11px]">PDF/JPG, maks. 2 MB</span></>}
-								</div>
-								<span className={uploadedFiles.pernyataan ? "text-green-700 text-[11px]" : "text-amber-700 text-[11px]"}>
-									{uploadedFiles.pernyataan ? (uploadedFiles.pernyataan.file ? "✓ Berkas dipilih di browser ini" : "✓ Berkas contoh demo tersedia") : "Berkas surat pernyataan belum dipilih"}
-								</span>
-							</div>
-							<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start bg-white w-[766px] pt-3.5 pl-[19px] pr-[99px] mb-[41px] rounded-[10px] border border-solid border-[#DFE6F0]">
-								<div className="flex items-center mb-3.5">
-									<span className="text-gray-900 text-sm font-bold mr-[478px]" >
-							4. Foto anak untuk usia di atas 5 tahun
-									</span>
-									<span className="text-red-700 text-[10px]" >
-										Wajib *
-									</span>
-								</div>
-								<div className="flex items-center mb-[34px] gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("foto", event)}>
+								<div className="flex flex-wrap items-center mb-1 ml-1 gap-[15px]" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop("foto", event)}>
 									{uploadedFiles.foto
 										? <><span className="text-slate-600 text-[11px]">{uploadedFiles.foto.name}</span>{renderFileActions("foto", uploadedFiles.foto)}</>
 										: <>{renderUploadButton("foto", "↑ Pilih berkas")}<span className="text-slate-500 text-[11px]">atau seret berkas ke sini · PDF/JPG, maks. 2 MB</span></>}
 								</div>
 								{uploadErrors.foto && <span role="alert" className="text-red-700 text-[10px]">{uploadErrors.foto}</span>}
 							</div>
-							<div className="flex flex-col items-start self-stretch bg-white py-[13px] pr-5 gap-[3px] rounded-[10px] border border-solid border-[#DFE6F0]">
-								<span className={canReview ? "text-green-700 text-xs ml-5" : "text-amber-800 text-xs ml-5"} role="status">
+							<div className="grid grid-cols-1 gap-4 self-stretch rounded-[10px] border border-solid border-[#DFE6F0] bg-white p-5 md:grid-cols-[1fr_auto] md:items-center">
+								<span className={canReview ? "text-green-700 text-xs" : "text-amber-800 text-xs"} role="status">
 									{!personalDetailsComplete
 										? "Lengkapi nama dan nomor telepon (minimal 8 digit)."
 										: !requiredDocumentsComplete
 											? `Lengkapi ${missingRequiredCount} dokumen wajib yang belum diunggah.`
 											: "Semua data dan dokumen wajib siap ditinjau."}
 								</span>
-								<div className="flex justify-between items-center self-stretch ml-5">
-									<button type="button" className="flex flex-col shrink-0 items-start bg-white text-left py-[11px] px-[37px] rounded-[7px] border border-solid border-[#DFE6F0]"
+								<div className="flex items-center justify-end gap-3">
+									<button type="button" className="h-11 w-[160px] rounded-[7px] border border-solid border-[#DFE6F0] bg-white text-xs font-bold text-slate-700"
 										onClick={saveDraft}>
 										<span className="text-slate-700 text-xs font-bold" >
 											Simpan Draft
 										</span>
 									</button>
-									<button type="button" className="flex flex-col shrink-0 items-start bg-slate-200 text-left py-[11px] px-[55px] rounded-[7px] border border-solid border-[#DFE6F0] disabled:cursor-not-allowed disabled:opacity-70"
+									<button type="button" className="h-11 w-[180px] rounded-[7px] border border-solid border-[#DFE6F0] bg-slate-200 text-xs font-bold text-slate-500 disabled:cursor-not-allowed disabled:opacity-70"
 										disabled={!canReview}
 										title={!canReview ? (!personalDetailsComplete ? "Lengkapi nama dan nomor telepon." : `Unggah ${missingRequiredCount} dokumen wajib terlebih dahulu.`) : undefined}
 										onClick={goToReview}>
