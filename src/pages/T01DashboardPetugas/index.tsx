@@ -2,11 +2,14 @@ import React, {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Link } from "react-router-dom";
-import { useApplications } from "../../data/applicationStore";
+import { useLiveApplicationData } from "../../data/applicationStore";
+import { buildStaffNotifications, StaffNotificationMenu, useStaffNotificationState } from "../../components/StaffNotificationMenu";
 export default () => {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
-	const applications = useApplications();
+	const { applications, loading, error } = useLiveApplicationData();
+	const notifications = buildStaffNotifications(applications);
+	const notificationState = useStaffNotificationState(notifications);
 	const accountName = user?.name?.trim() || "Petugas";
 	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 	const pendingApplications = applications.filter((application) => application.status === "Menunggu");
@@ -18,7 +21,7 @@ export default () => {
 	const [input6, onChangeInput6] = useState('');
 	return (
 		<div className="flex flex-col bg-white">
-			<div className="self-stretch bg-[#F7F8FB] overflow-hidden">
+			<div className="self-stretch bg-[#F7F8FB]">
 				<div className="flex items-start self-stretch">
 					<div className="flex flex-col items-start bg-white w-[248px] py-[29px] px-4">
 						<div className="flex items-center self-stretch mb-8 gap-3">
@@ -121,17 +124,15 @@ export default () => {
 										Cari nama / ID pengajuan
 									</span>
 								</div>
-								<div className="flex shrink-0 items-start bg-white p-2.5 mr-[23px] rounded-lg border border-solid border-[#DFE6F0]">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/tx30itcw_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
+								<StaffNotificationMenu
+									notifications={notifications}
+									readKeys={notificationState.readKeys}
+									unreadCount={notificationState.unreadCount}
+									loading={loading}
+									error={error}
+									onToggleRead={notificationState.toggleRead}
+									onMarkAllRead={notificationState.markAllRead}
+								/>
 								<div className="flex shrink-0 items-center bg-white py-[3px] rounded-lg">
 									<button className="flex flex-col shrink-0 items-start bg-blue-100 text-left py-2.5 px-[9px] mr-3 rounded-[10px] border-0"
 										onClick={()=>navigate("/T08ProfilPetugas")}>

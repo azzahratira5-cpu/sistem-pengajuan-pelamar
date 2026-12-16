@@ -144,6 +144,26 @@ export function useApplicationData() {
 	return { applications, loading, error, refresh };
 }
 
+export function useLiveApplicationData(intervalMs = 30_000) {
+	const data = useApplicationData();
+
+	useEffect(() => {
+		const refreshWhenVisible = () => {
+			if (document.visibilityState === "visible") void data.refresh();
+		};
+		const interval = window.setInterval(refreshWhenVisible, intervalMs);
+		window.addEventListener("focus", refreshWhenVisible);
+		document.addEventListener("visibilitychange", refreshWhenVisible);
+		return () => {
+			window.clearInterval(interval);
+			window.removeEventListener("focus", refreshWhenVisible);
+			document.removeEventListener("visibilitychange", refreshWhenVisible);
+		};
+	}, [data.refresh, intervalMs]);
+
+	return data;
+}
+
 export function useApplications() {
 	return useApplicationData().applications;
 }
