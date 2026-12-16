@@ -5,6 +5,11 @@ import { apiRequest, reportApiError } from "../data/api";
 
 export type DemoRole = "applicant" | "staff";
 
+export const STAFF_LOGIN_EMAILS = [
+	"salsanabilaaa012@gmail.com",
+	"230660221021@student.unsap.ac.id",
+] as const;
+
 export type SessionUser = {
 	id: string;
 	email: string;

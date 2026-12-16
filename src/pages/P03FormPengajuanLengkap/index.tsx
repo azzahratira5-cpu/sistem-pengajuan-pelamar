@@ -17,7 +17,6 @@ export default () => {
 		documents?: Partial<Record<DocumentKey, UploadedFile>>;
 		openHelp?: boolean;
 	};
-	const documentKeys: DocumentKey[] = ["ktp", "npwp", "domisili", "pernyataan", "foto"];
 	const [routeState] = useState<FormRouteState>(() => {
 		const state: unknown = location.state;
 		if (typeof state !== "object" || state === null) return {};
@@ -38,15 +37,12 @@ export default () => {
 	const requiredDocumentKeys: DocumentKey[] = service === "KIA"
 		? ["ktp", "npwp", "domisili", "foto"]
 		: ["ktp", "domisili"];
-	const activeDocumentKeys: DocumentKey[] = service === "KIA"
-		? ["ktp", "npwp", "domisili", "foto"]
-		: ["ktp", "domisili"];
 	const [uploadedFiles, setUploadedFiles] = useState<Partial<Record<DocumentKey, UploadedFile>>>(routeState.documents ?? {});
 	const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
 	const [draftMessage, setDraftMessage] = useState("");
 	const [previewFile, setPreviewFile] = useState<{ name: string; url: string | null; isPdf: boolean } | null>(null);
 	const [helpOpen, setHelpOpen] = useState(routeState.openHelp ?? false);
-	const readyCount = activeDocumentKeys.filter((key) => Boolean(uploadedFiles[key])).length;
+	const readyCount = requiredDocumentKeys.filter((key) => Boolean(uploadedFiles[key])).length;
 	const missingRequiredCount = requiredDocumentKeys.filter((key) => !uploadedFiles[key]).length;
 	const requiredDocumentsComplete = missingRequiredCount === 0;
 	const personalDetailsComplete = applicantName.trim().length > 0 && phone.replace(/\D/g, "").length >= 8;
@@ -427,17 +423,17 @@ export default () => {
 											{service}
 										</span>
 										<span className="text-slate-500 text-xs mb-[26px] ml-5" >
-											{service === "KIA" ? "4 checklist wajib" : "2 checklist wajib"}
+											{requiredDocumentKeys.length} checklist wajib
 										</span>
 										<span className="text-gray-900 text-sm font-bold mb-4 ml-5">
-											{readyCount} dari {activeDocumentKeys.length} dokumen siap
+											{readyCount} dari {requiredDocumentKeys.length} dokumen wajib siap
 										</span>
 										<div className="items-start self-stretch bg-slate-200 mb-[13px] ml-5 rounded">
-											<div className="bg-blue-600 h-[7px] rounded" style={{ width: `${activeDocumentKeys.length ? readyCount * 100 / activeDocumentKeys.length : 0}%` }}>
+											<div className="bg-blue-600 h-[7px] rounded" style={{ width: `${requiredDocumentKeys.length ? readyCount * 100 / requiredDocumentKeys.length : 0}%` }}>
 											</div>
 										</div>
 										<span className="text-blue-600 text-xs font-bold mb-[21px] ml-5" >
-											{activeDocumentKeys.length ? Math.round(readyCount * 100 / activeDocumentKeys.length) : 0}%
+											{requiredDocumentKeys.length ? Math.round(readyCount * 100 / requiredDocumentKeys.length) : 0}%
 										</span>
 										<span className="text-slate-500 text-xs w-60 mb-[31px] ml-5" >
 											Pastikan semua dokumen wajib terunggah. Dokumen opsional dapat dilewati.

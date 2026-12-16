@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
-import { useAuth } from "../../auth/AuthContext";
+import { STAFF_LOGIN_EMAILS, useAuth } from "../../auth/AuthContext";
 import { getErrorMessage } from "../../data/api";
 
 export default function A05AturUlangKataSandi() {
 	const [searchParams] = useSearchParams();
-	const [email, setEmail] = useState(searchParams.get("email") ?? "");
+	const requestedRole = searchParams.get("role") === "staff" ? "staff" : "applicant";
+	const requestedEmail = searchParams.get("email")?.trim().toLowerCase();
+	const staffEmail = STAFF_LOGIN_EMAILS.find((allowedEmail) => allowedEmail === requestedEmail) ?? STAFF_LOGIN_EMAILS[0];
+	const [email, setEmail] = useState(requestedRole === "staff" ? staffEmail : searchParams.get("email") ?? "");
 	const [password, setPassword] = useState("");
 	const [confirmation, setConfirmation] = useState("");
 	const [code, setCode] = useState("");
@@ -44,7 +47,7 @@ export default function A05AturUlangKataSandi() {
 			<form onSubmit={handleSubmit} className="space-y-5">
 				<label className="block text-[13px] font-medium text-gray-900">
 					Email akun
-					<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nama@email.com" className="mt-2 block w-full rounded-lg border border-[#DFE6F0] px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+					<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} readOnly={requestedRole === "staff"} placeholder="nama@email.com" className="mt-2 block w-full rounded-lg border border-[#DFE6F0] bg-slate-50 px-4 py-3 text-sm outline-none" />
 				</label>
 				<label className="block text-[13px] font-medium text-gray-900">
 					Kode OTP
@@ -64,7 +67,7 @@ export default function A05AturUlangKataSandi() {
 				</button>
 			</form>
 			<p className="mt-6 text-center text-sm">
-				<Link to="/A01MasukPelamar" className="font-bold text-blue-600 hover:underline">Kembali ke halaman masuk</Link>
+				<Link to={requestedRole === "staff" ? "/A06MasukPetugas" : "/A01MasukPelamar"} className="font-bold text-blue-600 hover:underline">Kembali ke halaman masuk</Link>
 			</p>
 		</AuthLayout>
 	);

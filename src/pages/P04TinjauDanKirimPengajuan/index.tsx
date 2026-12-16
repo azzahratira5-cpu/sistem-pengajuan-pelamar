@@ -50,6 +50,11 @@ export default () => {
 	const [submitError, setSubmitError] = useState("");
 	const reviewDocuments = reviewData?.service === "KIA" ? kiaReviewDocuments : kkReviewDocuments;
 	const uploadedCount = reviewData ? reviewDocuments.filter((document) => Boolean(reviewData.documents[document.key])).length : 0;
+	const requiredDocumentCount = reviewDocuments.filter((document) => document.required).length;
+	const optionalDocumentCount = reviewDocuments.length - requiredDocumentCount;
+	const uploadedOptionalCount = reviewData
+		? reviewDocuments.filter((document) => !document.required && Boolean(reviewData.documents[document.key])).length
+		: 0;
 	if (!reviewData) return <Navigate to="/P03FormPengajuanLengkap" replace />;
 	const initials = reviewData.applicantName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "PL";
 	const sendApplication = async () => {
@@ -251,7 +256,7 @@ export default () => {
 									</div>
 									<div className="flex flex-col items-start self-stretch bg-white pt-5 pr-[79px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<span className="text-gray-900 text-[17px] font-bold mb-[33px] ml-[22px]" >
-											Checklist dokumen · {uploadedCount}/5 tersedia
+											Checklist dokumen · {uploadedCount}/{reviewDocuments.length} tersedia
 										</span>
 										{reviewDocuments.map((document, index) => {
 											const fileName = reviewData.documents[document.key]?.name;
@@ -280,8 +285,9 @@ export default () => {
 										Pengajuan tersimpan di browser ini dan akan muncul pada antrean petugas di browser yang sama.
 									</span>
 									<span className="text-slate-600 text-[13px] w-[252px] mb-[43px]">
-										{uploadedCount} dari 5 dokumen tersedia<br />
-										4 dokumen wajib · {reviewData.documents.domisili ? "1 opsional tersedia" : "dokumen opsional belum disertakan"}
+										{uploadedCount} dari {reviewDocuments.length} dokumen tersedia<br />
+										{requiredDocumentCount} dokumen wajib
+										{optionalDocumentCount > 0 && ` · ${uploadedOptionalCount} dari ${optionalDocumentCount} dokumen opsional tersedia`}
 									</span>
 									<label className="flex items-start mb-9 gap-3 text-slate-600 text-xs">
 										<input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-600" />

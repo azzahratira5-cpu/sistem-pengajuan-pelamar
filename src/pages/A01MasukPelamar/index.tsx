@@ -90,7 +90,7 @@ export default function A01MasukPelamar() {
 					</span>
 				</label>
 				<div className="flex justify-end">
-					<Link to="/A03LupaKataSandi" className="text-xs font-bold text-blue-600 hover:underline">Lupa kata sandi?</Link>
+					<Link to="/A03LupaKataSandi?role=applicant" className="text-xs font-bold text-blue-600 hover:underline">Lupa kata sandi?</Link>
 				</div>
 				</> : <>
 					<p className="rounded-lg bg-blue-50 p-4 text-sm leading-6 text-[#102B60]">

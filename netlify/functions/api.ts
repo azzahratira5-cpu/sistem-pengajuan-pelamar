@@ -8,6 +8,8 @@ const hashPassword = promisify(pbkdf2);
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 const OTP_TTL_MINUTES = 5;
 const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
+const STAFF_LOGIN_EMAILS = new Set(["salsanabilaaa012@gmail.com", "230660221021@student.unsap.ac.id"]);
+const STAFF_LOGIN_EMAIL_LIST = Array.from(STAFF_LOGIN_EMAILS).join(" dan ");
 const allowedDocumentKeys = new Set(["ktp", "npwp", "domisili", "pernyataan", "foto"]);
 const pool = new Pool({
 	connectionString: process.env.DATABASE_URL,
@@ -22,6 +24,10 @@ class ApiError extends Error {
 	constructor(public status: number, message: string) {
 		super(message);
 	}
+}
+
+function isAllowedStaffEmail(email: string) {
+	return STAFF_LOGIN_EMAILS.has(email.toLowerCase());
 }
 
 type UserRow = {
@@ -169,11 +175,17 @@ function transporter() {
 	if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASSWORD || !process.env.MAIL_FROM) {
 		throw new ApiError(503, "Konfigurasi SMTP belum lengkap. Atur SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, dan MAIL_FROM.");
 	}
+	const port = Number(SMTP_PORT);
+	if (!Number.isInteger(port) || port < 1 || port > 65535) {
+		throw new ApiError(503, "SMTP_PORT harus berupa nomor port yang valid.");
+	}
 	if (!mailTransport) {
+		const secure = port === 465 || (process.env.SMTP_SECURE === "true" && port !== 587);
 		mailTransport = nodemailer.createTransport({
 			host: SMTP_HOST,
-			port: Number(SMTP_PORT),
-			secure: process.env.SMTP_SECURE === "true" || Number(SMTP_PORT) === 465,
+			port,
+			secure,
+			requireTLS: port === 587,
 			auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
 		});
 	}
@@ -181,7 +193,16 @@ function transporter() {
 }
 
 async function sendEmail(options: { to: string; subject: string; text: string; attachments?: Array<{ filename: string; content: Buffer }> }) {
-	await transporter().sendMail({ from: process.env.MAIL_FROM, ...options });
+	let result: Awaited<ReturnType<Transporter["sendMail"]>>;
+	try {
+		result = await transporter().sendMail({ from: process.env.MAIL_FROM, ...options });
+	} catch (error) {
+		console.error("Email delivery failed.", error);
+		throw new ApiError(503, "Email gagal dikirim. Periksa konfigurasi SMTP dan pastikan alamat penerima diizinkan oleh penyedia email.");
+	}
+	if (result.accepted.length === 0) {
+		throw new ApiError(503, "Penyedia email menolak alamat penerima. Periksa verifikasi alamat penerima pada layanan SMTP.");
+	}
 }
 
 function cookieToken(event: HandlerEvent) {
@@ -219,6 +240,9 @@ async function requireUser(event: HandlerEvent, role?: UserRow["role"]) {
 	const user = result.rows[0];
 	if (!user) throw new ApiError(401, "Sesi berakhir. Silakan masuk kembali.");
 	if (role && user.role !== role) throw new ApiError(403, "Akun tidak memiliki akses ke fitur ini.");
+	if (user.role === "staff" && !isAllowedStaffEmail(user.email)) {
+		throw new ApiError(401, "Sesi Petugas tidak lagi diizinkan. Silakan masuk menggunakan email Petugas yang terdaftar.");
+	}
 	return user;
 }
 
@@ -347,6 +371,9 @@ async function handle(event: HandlerEvent) {
 		const password = body.password;
 		const role = body.role;
 		if (role !== "applicant" && role !== "staff") throw new ApiError(400, "Jenis akun tidak valid.");
+		if (role === "staff" && !isAllowedStaffEmail(email)) {
+			throw new ApiError(403, `Login Petugas hanya tersedia untuk ${STAFF_LOGIN_EMAIL_LIST}.`);
+		}
 		const result = await pool.query<UserRow & { password_hash: string; password_salt: string }>(
 			"SELECT id, email, name, role, phone, address, email_notifications, password_hash, password_salt FROM users WHERE LOWER(email) = $1 AND role = $2",
 			[email, role],
@@ -364,6 +391,9 @@ async function handle(event: HandlerEvent) {
 		const role = body.role;
 		const code = text(body.code, "Kode OTP", 6);
 		if ((role !== "applicant" && role !== "staff") || !/^\d{6}$/.test(code)) throw new ApiError(400, "Email, peran, atau kode OTP tidak valid.");
+		if (role === "staff" && !isAllowedStaffEmail(email)) {
+			throw new ApiError(403, `Login Petugas hanya tersedia untuk ${STAFF_LOGIN_EMAIL_LIST}.`);
+		}
 		await verifyOtp(email, role, "login", code);
 		const result = await pool.query<UserRow>(
 			`UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW())
@@ -379,8 +409,9 @@ async function handle(event: HandlerEvent) {
 	if (method === "POST" && path === "/auth/password-reset/request") {
 		const email = text(parseJson(event).email, "Email", 254).toLowerCase();
 		const result = await pool.query<{ role: string }>("SELECT role FROM users WHERE LOWER(email) = $1", [email]);
-		if (result.rows[0]) {
-			await createOtp(email, result.rows[0].role, "password-reset");
+		const account = result.rows[0];
+		if (account && (account.role !== "staff" || isAllowedStaffEmail(email))) {
+			await createOtp(email, account.role, "password-reset");
 		}
 		return json(200, { message: "Jika email terdaftar, kode pemulihan telah dikirim." });
 	}
@@ -397,6 +428,9 @@ async function handle(event: HandlerEvent) {
 		}
 		const account = await pool.query<{ role: string }>("SELECT role FROM users WHERE LOWER(email) = $1", [email]);
 		if (!account.rows[0]) throw new ApiError(401, "Kode OTP salah atau kedaluwarsa.");
+		if (account.rows[0].role === "staff" && !isAllowedStaffEmail(email)) {
+			throw new ApiError(401, "Kode OTP salah atau kedaluwarsa.");
+		}
 		await verifyOtp(email, account.rows[0].role, "password-reset", code);
 		const salt = randomBytes(16).toString("hex");
 		await pool.query(
@@ -545,8 +579,11 @@ async function handle(event: HandlerEvent) {
 		const email = text(body.email, "Email petugas", 254).toLowerCase();
 		const password = text(body.password, "Kata sandi", 200);
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "Format email tidak valid.");
-		if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
-			throw new ApiError(400, "Kata sandi petugas harus minimal 12 karakter dengan huruf besar, kecil, dan angka.");
+		if (!isAllowedStaffEmail(email)) {
+			throw new ApiError(400, `Akun Petugas hanya dapat dibuat untuk ${STAFF_LOGIN_EMAIL_LIST}.`);
+		}
+		if (password.length < 8 || !/[a-z]/i.test(password) || !/[0-9]/.test(password)) {
+			throw new ApiError(400, "Kata sandi Petugas harus minimal 8 karakter serta mengandung huruf dan angka.");
 		}
 		const salt = randomBytes(16).toString("hex");
 		try {

@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
-import { useAuth } from "../../auth/AuthContext";
+import { STAFF_LOGIN_EMAILS, useAuth } from "../../auth/AuthContext";
 import { getErrorMessage } from "../../data/api";
 
 export default function A06MasukPetugas() {
-	const [email, setEmail] = useState("");
+	const [email, setEmail] = useState<string>(STAFF_LOGIN_EMAILS[0]);
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [error, setError] = useState("");
@@ -63,7 +63,9 @@ export default function A06MasukPetugas() {
 				{!otpRequested ? <>
 				<label className="block text-[13px] font-medium text-gray-900">
 					Email petugas
-					<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nama@instansi.go.id" className="mt-2 block w-full rounded-lg border border-[#DFE6F0] px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+					<select autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 block w-full rounded-lg border border-[#DFE6F0] bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+						{STAFF_LOGIN_EMAILS.map((staffEmail) => <option key={staffEmail} value={staffEmail}>{staffEmail}</option>)}
+					</select>
 				</label>
 				<label className="block text-[13px] font-medium text-gray-900">
 					Kata sandi
@@ -73,7 +75,7 @@ export default function A06MasukPetugas() {
 					</span>
 				</label>
 				<div className="flex justify-end">
-					<Link to="/A03LupaKataSandi" className="text-xs font-bold text-blue-600 hover:underline">Lupa kata sandi?</Link>
+					<Link to="/A03LupaKataSandi?role=staff" className="text-xs font-bold text-blue-600 hover:underline">Lupa kata sandi?</Link>
 				</div>
 				</> : <>
 					<p className="rounded-lg bg-blue-50 p-4 text-sm leading-6 text-[#102B60]">
