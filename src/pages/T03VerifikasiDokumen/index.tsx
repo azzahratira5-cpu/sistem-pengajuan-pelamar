@@ -34,6 +34,7 @@ export default () => {
 	const uploadedDocuments = Object.entries(selectedApplication?.documents ?? {}).filter(([key, fileName]) =>
 		Boolean(fileName) && Boolean(selectedApplication && isDocumentKeyForService(selectedApplication.service, key))
 	);
+	const firstUploadedDocument = uploadedDocuments[0] as [DocumentKey, string] | undefined;
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
 	const [input3, onChangeInput3] = useState('');
@@ -499,10 +500,20 @@ export default () => {
 											Simpan
 										</span>
 									</button>
-									<button className="flex flex-col shrink-0 items-start bg-blue-600 text-left py-[11px] px-[58px] mr-4 rounded-[7px] border-0"
-										onClick={()=>navigate("/T11KonfirmasiPermintaanPerbaikan", { state: { applicationId: selectedApplication?.id } })}>
+									<button className="flex flex-col shrink-0 items-start bg-blue-600 text-left py-[11px] px-[58px] mr-4 rounded-[7px] border-0 disabled:cursor-not-allowed disabled:opacity-50"
+										type="button"
+										disabled={!firstUploadedDocument}
+										onClick={() => {
+											if (!firstUploadedDocument || !selectedApplication) return;
+											navigate("/T04PratinjauDokumen", {
+												state: {
+													applicationId: selectedApplication.id,
+													documentKey: firstUploadedDocument[0],
+												},
+											});
+										}}>
 										<span className="text-white text-xs font-bold" >
-											Minta perbaikan
+											Catat perbaikan
 										</span>
 									</button>
 									<button className="flex flex-col shrink-0 items-start bg-slate-200 text-left py-[11px] px-[90px] rounded-[7px] border border-solid border-[#DFE6F0]"

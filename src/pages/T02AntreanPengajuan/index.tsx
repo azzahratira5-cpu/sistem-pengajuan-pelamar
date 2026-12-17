@@ -258,60 +258,52 @@ export default () => {
 									</button>
 								</div>
 							</div>
-							<div className="self-stretch bg-white pt-[1px] rounded-[10px] border border-solid border-[#DFE6F0]">
-								<div className="flex items-center self-stretch bg-slate-100 py-3.5 px-[19px] mb-[18px] mx-[1px] rounded-[9px]">
-									<span className="text-slate-500 text-[11px] font-bold" >
-										Pelamar / ID
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-500 text-[11px] font-bold" >
-										Layanan
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-500 text-[11px] font-bold mr-[147px]" >
-										Masuk ↓
-									</span>
-									<span className="text-slate-500 text-[11px] font-bold mr-[104px]" >
-										Dokumen
-									</span>
-									<span className="text-slate-500 text-[11px] font-bold mr-[137px]" >
-										Status
-									</span>
-									<span className="text-slate-500 text-[11px] font-bold" >
-										Aksi
-									</span>
+							<div className="self-stretch overflow-hidden rounded-[10px] border border-solid border-[#DFE6F0] bg-white">
+								<div className="overflow-x-auto">
+									<table className="w-full min-w-[760px] table-fixed border-collapse">
+										<thead className="bg-slate-100 text-slate-500">
+											<tr>
+												<th scope="col" className="w-[28%] px-4 py-3 text-left text-[11px] font-bold">Pelamar / ID</th>
+												<th scope="col" className="w-[12%] px-4 py-3 text-left text-[11px] font-bold">Layanan</th>
+												<th scope="col" className="w-[22%] px-4 py-3 text-left text-[11px] font-bold">Masuk ↓</th>
+												<th scope="col" className="w-[12%] px-4 py-3 text-center text-[11px] font-bold">Dokumen</th>
+												<th scope="col" className="w-[14%] px-4 py-3 text-center text-[11px] font-bold">Status</th>
+												<th scope="col" className="w-[12%] px-4 py-3 text-right text-[11px] font-bold">Aksi</th>
+											</tr>
+										</thead>
+										<tbody className="divide-y divide-slate-200">
+											{submittedItems.filter((item) => matchesFilter(
+												`${item.name} ${item.id}`, item.status, item.service, item.daysAgo,
+											)).map((item) => {
+												const application = applications.find((entry) => entry.id === item.applicationId);
+												return (
+													<tr key={item.applicationId}>
+														<td className="px-4 py-2.5 text-left">
+															<div className="flex flex-col gap-0.5">
+																<span className="text-gray-900 text-[13px] font-bold">{item.name}</span>
+																<span className="text-slate-500 text-[10px]">{item.id}</span>
+															</div>
+														</td>
+														<td className="px-4 py-2.5 text-left text-slate-600 text-xs">{item.service}</td>
+														<td className="whitespace-nowrap px-4 py-2.5 text-left text-slate-600 text-xs">
+															{application ? new Date(application.createdAt).toLocaleString("id-ID") : ""}
+														</td>
+														<td className="px-4 py-2.5 text-center text-slate-600 text-xs">
+															{item.uploadedRequiredCount}/{item.requiredDocumentCount}
+														</td>
+														<td className="px-4 py-2.5 text-center text-amber-800 text-[11px] font-bold">{item.status}</td>
+														<td className="px-4 py-2.5 text-right">
+															<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={() => navigate("/T03VerifikasiDokumen", { state: { applicationId: item.applicationId } })}>
+																Detail →
+															</button>
+														</td>
+													</tr>
+												);
+											})}
+										</tbody>
+									</table>
 								</div>
-								{submittedItems.filter((item) => matchesFilter(
-									`${item.name} ${item.id}`, item.status, item.service, item.daysAgo,
-								)).map((item) => {
-									const application = applications.find((entry) => entry.id === item.applicationId);
-									return (
-										<div key={item.applicationId} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-											<div className="flex flex-col shrink-0 items-start gap-1.5">
-												<span className="text-gray-900 text-[13px] font-bold">{item.name}</span>
-												<span className="text-slate-500 text-[10px]">{item.id}</span>
-											</div>
-											<div className="flex-1 self-stretch" />
-											<span className="text-slate-600 text-xs">{item.service}</span>
-											<div className="flex-1 self-stretch" />
-											<span className="text-slate-600 text-xs mr-[95px]">
-												{application ? new Date(application.createdAt).toLocaleString("id-ID") : ""}
-											</span>
-											<span className="text-slate-600 text-xs mr-[136px]">
-												{item.uploadedRequiredCount}/{item.requiredDocumentCount}
-											</span>
-											<span className="text-amber-800 text-[11px] font-bold mr-[88px]">{item.status}</span>
-											<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={() => navigate("/T03VerifikasiDokumen", { state: { applicationId: item.applicationId } })}>
-												Detail →
-											</button>
-										</div>
-									);
-								})}
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[43px] mx-5">
-								</div>
-								<div className="flex justify-between items-center self-stretch mb-[23px] ml-5 mr-[105px]">
+								<div className="flex justify-between items-center self-stretch border-t border-slate-200 px-4 py-3">
 									<span className="text-slate-500 text-[11px]" >
 										{visibleItems.length === 0 ? "Tidak ada pengajuan yang cocok" : `Menampilkan ${visibleItems.length} pengajuan`}
 									</span>

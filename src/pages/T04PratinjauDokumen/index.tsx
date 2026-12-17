@@ -13,13 +13,22 @@ function isDocumentKey(value: unknown): value is DocumentKey {
 	return value === "ktp" || value === "npwp" || value === "domisili" || value === "foto";
 }
 
+type DocumentReviewStatus = "Lengkap" | "Perlu diperbaiki";
+
 export default function T04PratinjauDokumen() {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { applications, loading } = useApplicationData();
-	const routeState = location.state as { applicationId?: unknown; documentKey?: unknown } | null;
+	const routeState = location.state as {
+		applicationId?: unknown;
+		documentKey?: unknown;
+		reviewStatus?: unknown;
+		correctionNote?: unknown;
+	} | null;
 	const applicationId = typeof routeState?.applicationId === "string" ? routeState.applicationId : "";
 	const documentKey = isDocumentKey(routeState?.documentKey) ? routeState.documentKey : undefined;
+	const initialReviewStatus: DocumentReviewStatus = routeState?.reviewStatus === "Lengkap" ? "Lengkap" : "Perlu diperbaiki";
+	const initialCorrectionNote = typeof routeState?.correctionNote === "string" ? routeState.correctionNote : "";
 	const selectedApplication = applications.find((application) => application.id === applicationId);
 	const fileName = documentKey ? selectedApplication?.documents[documentKey] : undefined;
 	const validDocument = Boolean(
@@ -29,6 +38,8 @@ export default function T04PratinjauDokumen() {
 	const [documentUrl, setDocumentUrl] = useState("");
 	const [previewError, setPreviewError] = useState("");
 	const [loadingDocument, setLoadingDocument] = useState(false);
+	const [reviewStatus, setReviewStatus] = useState<DocumentReviewStatus>(initialReviewStatus);
+	const [correctionNote, setCorrectionNote] = useState(initialCorrectionNote);
 
 	useEffect(() => {
 		if (!validDocument || !selectedApplication || !documentKey) return;
@@ -111,6 +122,63 @@ export default function T04PratinjauDokumen() {
 						</p>
 					)}
 				</div>
+				<section className="rounded-lg border border-slate-200 bg-white p-5">
+					<h2 className="text-lg font-bold text-[#102B60]">Hasil pemeriksaan dokumen</h2>
+					<div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_2fr]">
+						<label className="flex flex-col gap-2 text-sm font-medium text-slate-700" htmlFor="document-review-status">
+							Status dokumen
+							<select
+								id="document-review-status"
+								value={reviewStatus}
+								onChange={(event) => {
+									if (event.target.value === "Lengkap" || event.target.value === "Perlu diperbaiki") {
+										setReviewStatus(event.target.value);
+									}
+								}}
+								className="rounded-md border border-slate-300 bg-white px-3 py-2"
+							>
+								<option value="Lengkap">Lengkap</option>
+								<option value="Perlu diperbaiki">Perlu diperbaiki</option>
+							</select>
+						</label>
+						<label className="flex flex-col gap-2 text-sm font-medium text-slate-700" htmlFor="correction-note">
+							Catatan untuk pelamar
+							<textarea
+								id="correction-note"
+								value={correctionNote}
+								onChange={(event) => setCorrectionNote(event.target.value)}
+								disabled={reviewStatus !== "Perlu diperbaiki"}
+								placeholder="Jelaskan bagian dokumen yang perlu diperbaiki."
+								rows={4}
+								className="resize-y rounded-md border border-slate-300 px-3 py-2 disabled:bg-slate-100 disabled:text-slate-400"
+							/>
+						</label>
+					</div>
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+						<p className="text-xs text-slate-500">
+							{reviewStatus === "Perlu diperbaiki"
+								? "Catatan wajib diisi sebelum permintaan perbaikan dikirim."
+								: "Status Lengkap tidak mengirim permintaan perbaikan. Kembali ke pemeriksaan untuk melanjutkan."}
+						</p>
+						{reviewStatus === "Perlu diperbaiki" && (
+							<button
+								type="button"
+								disabled={!correctionNote.trim()}
+								onClick={() => navigate("/T11KonfirmasiPermintaanPerbaikan", {
+									state: {
+										applicationId: selectedApplication.id,
+										documentKey,
+										reviewStatus,
+										correctionNote: correctionNote.trim(),
+									},
+								})}
+								className="rounded-md bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+							>
+								Lanjutkan ke konfirmasi
+							</button>
+						)}
+					</div>
+				</section>
 			</section>
 		</main>
 	);
