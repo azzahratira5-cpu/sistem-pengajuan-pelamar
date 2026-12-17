@@ -5,6 +5,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { downloadApplicationDocument, useApplicationData } from "../../data/applicationStore";
 import type { DocumentKey } from "../../data/applicationStore";
 import { reportApiError } from "../../data/api";
+import { getRequiredDocumentKeys, isDocumentKeyForService } from "../../data/applicationRequirements";
 export default () => {
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -15,14 +16,23 @@ export default () => {
 	const applicationId = (location.state as { applicationId?: string } | null)?.applicationId;
 	const selectedApplication = applications.find((application) => application.id === applicationId);
 	const documentLabels: Record<string, string> = {
-		ktp: "Fotokopi KTP",
-		npwp: "NPWP",
-		domisili: "Surat Domisili",
-		pernyataan: "Surat Pernyataan Usaha",
-		foto: "Foto Lokasi Usaha",
+		ktp: selectedApplication?.service === "KIA" ? "Fotokopi Kutipan Akta Kelahiran" : "Buku Nikah / Kutipan Akta Perkawinan atau Kutipan Akta Perceraian",
+		npwp: "KK asli orang tua/wali",
+		domisili: selectedApplication?.service === "KIA"
+			? "KTP asli kedua orang tua/wali"
+			: "Surat Keterangan Pindah / Surat Keterangan Pindah Datang bagi penduduk yang pindah dalam Wilayah Negara Kesatuan Republik Indonesia",
+		foto: "Untuk anak di atas 5 (lima) tahun harus melampirkan foto",
 	};
+	const requiredDocumentCount = getRequiredDocumentKeys(
+		selectedApplication?.service ?? "",
+		selectedApplication?.childOverFive ?? null,
+	)?.length ?? 0;
+	const uploadedRequiredCount = getRequiredDocumentKeys(
+		selectedApplication?.service ?? "",
+		selectedApplication?.childOverFive ?? null,
+	)?.filter((key) => Boolean(selectedApplication?.documents[key])).length ?? 0;
 	const uploadedDocuments = Object.entries(selectedApplication?.documents ?? {}).filter(([key, fileName]) =>
-		Boolean(fileName) && (key !== "pernyataan" || selectedApplication?.service !== "KK")
+		Boolean(fileName) && Boolean(selectedApplication && isDocumentKeyForService(selectedApplication.service, key))
 	);
 	const [input1, onChangeInput1] = useState('');
 	const [input2, onChangeInput2] = useState('');
@@ -122,7 +132,7 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/dnicfpv8_expires_30_days.png"} 
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/logout" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
+							<Link to="/T10KeluarPetugas" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
 						</div>
 					</div>
 					<div className="flex flex-1 flex-col gap-8">
@@ -189,9 +199,7 @@ export default () => {
 								Detail Pengajuan — {selectedApplication.applicantName}
 							</span>
 							<span className="text-slate-500 text-sm mb-[41px]" >
-								{selectedApplication
-									? `${selectedApplication.id} · ${selectedApplication.service} · ${new Date(selectedApplication.createdAt).toLocaleString("id-ID")}`
-									: "IU-2026-0142 · Izin Usaha · 17 November 2026, 08.15 WIB"}
+								{selectedApplication.id} · {selectedApplication.service} · {new Date(selectedApplication.createdAt).toLocaleString("id-ID")}
 							</span>
 							<div className="flex flex-col items-start self-stretch bg-white py-[17px] pr-[22px] mb-6 rounded-[10px] border border-solid border-[#DFE6F0]">
 								<div className="flex items-center mb-[3px] ml-[22px]">
@@ -204,9 +212,7 @@ export default () => {
 										</span>
 									</div>
 									<span className="text-blue-600 text-[13px] font-bold" >
-										{selectedApplication
-											? `${uploadedDocuments.length}/5 dokumen diunggah`
-											: "2/5 dokumen lengkap · 40%"}
+										{uploadedRequiredCount}/{requiredDocumentCount} dokumen wajib diunggah
 									</span>
 								</div>
 								<div className="flex justify-between items-center self-stretch mb-[11px] ml-[22px]">
@@ -332,13 +338,24 @@ export default () => {
 											<div key={key} className="flex items-center justify-between border-b border-slate-100 py-2 text-sm">
 												<span className="text-slate-700">{documentLabels[key] ?? key}</span>
 												<span className="text-slate-500">{fileName}</span>
+												<div className="flex items-center gap-3">
+												<button
+													type="button"
+													className="font-bold text-blue-600 hover:underline"
+													onClick={() => navigate("/T04PratinjauDokumen", {
+														state: { applicationId: selectedApplication.id, documentKey: key },
+													})}
+												>
+													Pratinjau
+												</button>
 												<button
 													type="button"
 													className="font-bold text-blue-600 hover:underline"
 													onClick={() => void downloadApplicationDocument(selectedApplication.id, key, fileName).catch(reportApiError)}
 												>
-													Lihat / Unduh
+													Unduh
 												</button>
+												</div>
 											</div>
 										))}
 									<p className="text-xs text-slate-500">Berkas disimpan di server dan dapat diunduh oleh petugas berwenang.</p>

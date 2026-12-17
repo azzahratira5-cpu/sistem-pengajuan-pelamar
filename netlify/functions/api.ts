@@ -3,6 +3,7 @@ import { randomBytes, randomInt, createHash, createHmac, pbkdf2, timingSafeEqual
 import { promisify } from "node:util";
 import { Pool } from "pg";
 import nodemailer, { type Transporter } from "nodemailer";
+import { getRequiredDocumentKeys, isActiveService, isDocumentKeyForService } from "../../src/data/applicationRequirements";
 
 const hashPassword = promisify(pbkdf2);
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
@@ -10,7 +11,6 @@ const OTP_TTL_MINUTES = 5;
 const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
 const STAFF_LOGIN_EMAILS = new Set(["salsanabilaaa012@gmail.com", "230660221021@student.unsap.ac.id"]);
 const STAFF_LOGIN_EMAIL_LIST = Array.from(STAFF_LOGIN_EMAILS).join(" dan ");
-const allowedDocumentKeys = new Set(["ktp", "npwp", "domisili", "pernyataan", "foto"]);
 const pool = new Pool({
 	connectionString: process.env.DATABASE_URL,
 	ssl: process.env.PGSSLMODE === "disable" ? false : { rejectUnauthorized: false },
@@ -109,10 +109,29 @@ async function ensureSchema() {
 				created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 				UNIQUE (application_id, document_key)
 			);
+			ALTER TABLE applications ADD COLUMN IF NOT EXISTS child_over_five BOOLEAN;
 			CREATE INDEX IF NOT EXISTS applications_applicant_created_idx ON applications (applicant_id, created_at DESC);
 			CREATE INDEX IF NOT EXISTS applications_status_created_idx ON applications (status, created_at);
 			CREATE UNIQUE INDEX IF NOT EXISTS applications_one_draft_per_applicant_idx
 				ON applications (applicant_id) WHERE status = 'Draft';
+			DELETE FROM application_documents d USING applications a
+			WHERE d.application_id = a.id
+			  AND NOT ((a.service = 'KK' AND d.document_key IN ('ktp', 'domisili'))
+			           OR (a.service = 'KIA' AND d.document_key IN ('ktp', 'npwp', 'domisili', 'foto')));
+			UPDATE applications a
+			SET documents = COALESCE((
+				SELECT jsonb_object_agg(e.key, e.value)
+				FROM jsonb_each(a.documents) AS e(key, value)
+				WHERE (a.service = 'KK' AND e.key IN ('ktp', 'domisili'))
+				   OR (a.service = 'KIA' AND e.key IN ('ktp', 'npwp', 'domisili', 'foto'))
+			), '{}'::jsonb)
+			WHERE a.service NOT IN ('KK', 'KIA')
+			   OR EXISTS (
+					SELECT 1
+					FROM jsonb_each(a.documents) AS e(key, value)
+					WHERE NOT ((a.service = 'KK' AND e.key IN ('ktp', 'domisili'))
+					           OR (a.service = 'KIA' AND e.key IN ('ktp', 'npwp', 'domisili', 'foto')))
+			   );
 		`).then(() => undefined).catch((error: unknown) => {
 			schemaPromise = null;
 			throw error;
@@ -303,15 +322,23 @@ async function createSession(user: UserRow) {
 
 function mapApplication(row: Record<string, unknown>) {
 	const createdAt = row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at);
+	const service = String(row.service);
+	const documents = typeof row.documents === "object" && row.documents !== null
+		? Object.fromEntries(
+			Object.entries(row.documents as Record<string, unknown>)
+				.filter(([key, name]) => isDocumentKeyForService(service, key) && typeof name === "string"),
+		)
+		: {};
 	return {
 		id: row.id,
 		applicantEmail: row.applicant_email,
 		applicantName: row.applicant_name,
 		phone: row.phone,
-		service: row.service,
+		service,
 		status: row.status,
 		createdAt,
-		documents: row.documents ?? {},
+		documents,
+		childOverFive: typeof row.child_over_five === "boolean" ? row.child_over_five : null,
 		emailNotificationSent: row.email_notification_sent,
 	};
 }
@@ -511,6 +538,8 @@ async function handle(event: HandlerEvent) {
 		const user = await requireUser(event, "applicant");
 		const body = parseJson(event);
 		const service = text(body.service, "Layanan", 100);
+		if (!isActiveService(service)) throw new ApiError(400, "Layanan hanya dapat berupa KK atau KIA.");
+		const childOverFive = service === "KIA" && typeof body.childOverFive === "boolean" ? body.childOverFive : null;
 		const phone = text(body.phone, "Nomor telepon", 40);
 		const existing = await pool.query(
 			"SELECT id FROM applications WHERE applicant_id = $1 AND status = 'Draft'",
@@ -518,17 +547,16 @@ async function handle(event: HandlerEvent) {
 		);
 		if (existing.rows[0]) {
 			const updated = await pool.query(
-				"UPDATE applications SET service = $1, phone = $2 WHERE id = $3 RETURNING *",
-				[service, phone, existing.rows[0].id],
+				"UPDATE applications SET service = $1, phone = $2, child_over_five = $3 WHERE id = $4 RETURNING *",
+				[service, phone, childOverFive, existing.rows[0].id],
 			);
 			return json(200, { application: mapApplication(updated.rows[0]) });
 		}
-		const serviceCode = service.toLowerCase().includes("keterangan") ? "SK" : "IU";
-		const id = `${serviceCode}-${new Date().getFullYear()}-${randomBytes(4).toString("hex").toUpperCase()}`;
+		const id = `${service}-${new Date().getFullYear()}-${randomBytes(4).toString("hex").toUpperCase()}`;
 		const created = await pool.query(
-			`INSERT INTO applications (id, applicant_id, applicant_name, applicant_email, phone, service, status)
-			 VALUES ($1, $2, $3, $4, $5, $6, 'Draft') RETURNING *`,
-			[id, user.id, user.name, user.email, phone, service],
+			`INSERT INTO applications (id, applicant_id, applicant_name, applicant_email, phone, service, status, child_over_five)
+			 VALUES ($1, $2, $3, $4, $5, $6, 'Draft', $7) RETURNING *`,
+			[id, user.id, user.name, user.email, phone, service, childOverFive],
 		);
 		return json(201, { application: mapApplication(created.rows[0]) });
 	}
@@ -536,18 +564,24 @@ async function handle(event: HandlerEvent) {
 	if (segments[0] === "applications" && segments[1] === "draft" && segments[2] === "documents" && segments.length === 4 && method === "DELETE") {
 		const user = await requireUser(event, "applicant");
 		const documentKey = segments[3];
-		if (!allowedDocumentKeys.has(documentKey)) throw new ApiError(400, "Jenis dokumen tidak valid.");
+		const draft = await pool.query<{ id: string; service: string }>(
+			"SELECT id, service FROM applications WHERE applicant_id = $1 AND status = 'Draft'",
+			[user.id],
+		);
+		if (!draft.rows[0] || !isDocumentKeyForService(draft.rows[0].service, documentKey)) {
+			throw new ApiError(400, "Jenis dokumen tidak valid untuk layanan ini.");
+		}
 		const result = await pool.query(
 			`DELETE FROM application_documents d USING applications a
 			 WHERE d.application_id = a.id AND a.applicant_id = $1 AND a.status = 'Draft'
-			   AND d.application_id = (SELECT id FROM applications WHERE applicant_id = $1 AND status = 'Draft')
+			   AND d.application_id = $3
 			   AND d.document_key = $2`,
-			[user.id, documentKey],
+			[user.id, documentKey, draft.rows[0].id],
 		);
 		await pool.query(
 			`UPDATE applications SET documents = documents - $1
-			 WHERE applicant_id = $2 AND status = 'Draft'`,
-			[documentKey, user.id],
+			 WHERE id = $2`,
+			[documentKey, draft.rows[0].id],
 		);
 		return json(200, { deleted: Boolean(result.rowCount) });
 	}
@@ -610,13 +644,14 @@ async function handle(event: HandlerEvent) {
 		const user = await requireUser(event, "applicant");
 		const body = parseJson(event);
 		const service = text(body.service, "Layanan", 100);
+		if (!isActiveService(service)) throw new ApiError(400, "Layanan hanya dapat berupa KK atau KIA.");
+		const childOverFive = service === "KIA" && typeof body.childOverFive === "boolean" ? body.childOverFive : null;
 		const phone = text(body.phone, "Nomor telepon", 40);
-		const serviceCode = service.toLowerCase().includes("keterangan") ? "SK" : "IU";
-		const id = `${serviceCode}-${new Date().getFullYear()}-${randomBytes(4).toString("hex").toUpperCase()}`;
+		const id = `${service}-${new Date().getFullYear()}-${randomBytes(4).toString("hex").toUpperCase()}`;
 		const created = await pool.query(
-			`INSERT INTO applications (id, applicant_id, applicant_name, applicant_email, phone, service, status)
-			 VALUES ($1, $2, $3, $4, $5, $6, 'Draft') RETURNING *`,
-			[id, user.id, user.name, user.email, phone, service],
+			`INSERT INTO applications (id, applicant_id, applicant_name, applicant_email, phone, service, status, child_over_five)
+			 VALUES ($1, $2, $3, $4, $5, $6, 'Draft', $7) RETURNING *`,
+			[id, user.id, user.name, user.email, phone, service, childOverFive],
 		);
 		return json(201, { application: mapApplication(created.rows[0]) });
 	}
@@ -624,14 +659,16 @@ async function handle(event: HandlerEvent) {
 	if (segments[0] === "applications" && segments.length === 4 && segments[2] === "documents" && method === "GET") {
 		const user = await requireUser(event);
 		const [applicationId, documentKey] = [segments[1], segments[3]];
-		if (!allowedDocumentKeys.has(documentKey)) throw new ApiError(400, "Jenis dokumen tidak valid.");
-		const result = await pool.query<{ applicant_id: string; file_name: string; mime_type: string; content: Buffer }>(
-			`SELECT a.applicant_id, d.file_name, d.mime_type, d.content
+		const result = await pool.query<{ applicant_id: string; service: string; file_name: string; mime_type: string; content: Buffer }>(
+			`SELECT a.applicant_id, a.service, d.file_name, d.mime_type, d.content
 			 FROM applications a JOIN application_documents d ON d.application_id = a.id
 			 WHERE a.id = $1 AND d.document_key = $2`,
 			[applicationId, documentKey],
 		);
 		const document = result.rows[0];
+		if (!document || !isDocumentKeyForService(document.service, documentKey)) {
+			throw new ApiError(404, "Dokumen tidak ditemukan.");
+		}
 		if (!document || (user.role !== "staff" && document.applicant_id !== user.id)) {
 			throw new ApiError(404, "Dokumen tidak ditemukan.");
 		}
@@ -652,12 +689,14 @@ async function handle(event: HandlerEvent) {
 	if (segments[0] === "applications" && segments.length === 4 && segments[2] === "documents" && method === "PUT") {
 		const user = await requireUser(event, "applicant");
 		const [applicationId, documentKey] = [segments[1], segments[3]];
-		if (!allowedDocumentKeys.has(documentKey)) throw new ApiError(400, "Jenis dokumen tidak valid.");
 		const application = await pool.query<{ applicant_id: string; status: string; documents: Record<string, string> }>(
-			"SELECT applicant_id, status, documents FROM applications WHERE id = $1",
+			"SELECT applicant_id, status, service, documents FROM applications WHERE id = $1",
 			[applicationId],
 		);
 		if (!application.rows[0] || application.rows[0].applicant_id !== user.id) throw new ApiError(404, "Permohonan tidak ditemukan.");
+		if (!isDocumentKeyForService(application.rows[0].service, documentKey)) {
+			throw new ApiError(400, "Jenis dokumen tidak valid untuk layanan ini.");
+		}
 		if (application.rows[0].status !== "Draft" && application.rows[0].status !== "Kurang") {
 			throw new ApiError(409, "Dokumen hanya dapat diunggah pada draft atau permohonan yang memerlukan perbaikan.");
 		}
@@ -695,11 +734,19 @@ async function handle(event: HandlerEvent) {
 		);
 		const row = application.rows[0];
 		if (!row) throw new ApiError(404, "Permohonan yang memerlukan perbaikan tidak ditemukan.");
-		const requiredKeys = row.service === "KIA" ? ["ktp", "npwp", "domisili", "foto"] : ["ktp", "domisili"];
+		const body = parseJson(event);
+		const childOverFive = row.service === "KIA" && typeof body.childOverFive === "boolean"
+			? body.childOverFive
+			: row.child_over_five;
+		if (row.service === "KIA" && typeof childOverFive !== "boolean") {
+			throw new ApiError(400, "Tentukan apakah anak berusia di atas 5 tahun sebelum mengirim ulang.");
+		}
+		const requiredKeys = getRequiredDocumentKeys(row.service, childOverFive) ?? [];
+		if (!requiredKeys.length) throw new ApiError(409, "Layanan pada permohonan ini sudah tidak tersedia.");
 		if (!requiredKeys.every((key) => row.documents[key])) throw new ApiError(400, "Lengkapi semua dokumen wajib sebelum mengirim ulang.");
 		const updated = await pool.query(
-			"UPDATE applications SET status = 'Menunggu' WHERE id = $1 RETURNING *",
-			[row.id],
+			"UPDATE applications SET status = 'Menunggu', child_over_five = $2 WHERE id = $1 RETURNING *",
+			[row.id, childOverFive],
 		);
 		const notification = user.email_notifications
 			? await notifyStatusChange(user.email, row.id, row.service, "Menunggu")
@@ -715,7 +762,11 @@ async function handle(event: HandlerEvent) {
 		);
 		const row = application.rows[0];
 		if (!row) throw new ApiError(404, "Draft permohonan tidak ditemukan.");
-		const requiredKeys = row.service === "KIA" ? ["ktp", "npwp", "domisili", "foto"] : ["ktp", "domisili"];
+		if (row.service === "KIA" && typeof row.child_over_five !== "boolean") {
+			throw new ApiError(400, "Tentukan apakah anak berusia di atas 5 tahun sebelum mengirim permohonan.");
+		}
+		const requiredKeys = getRequiredDocumentKeys(row.service, row.child_over_five) ?? [];
+		if (!requiredKeys.length) throw new ApiError(409, "Layanan pada permohonan ini sudah tidak tersedia.");
 		if (!requiredKeys.every((key) => row.documents[key])) throw new ApiError(400, "Lengkapi semua dokumen wajib sebelum mengirim permohonan.");
 		const updated = await pool.query(
 			"UPDATE applications SET status = 'Menunggu' WHERE id = $1 RETURNING *",

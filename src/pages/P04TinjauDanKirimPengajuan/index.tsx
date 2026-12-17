@@ -4,36 +4,37 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { submitApplication } from "../../data/applicationStore";
 import { getErrorMessage, reportApiError } from "../../data/api";
+import { getRequiredDocumentKeys, isActiveService, type DocumentKey } from "../../data/applicationRequirements";
 
-type DocumentKey = "ktp" | "npwp" | "domisili" | "pernyataan" | "foto";
 type ReviewFile = { name: string; file?: File };
 
 type ReviewData = {
 	applicantName: string;
 	phone: string;
 	service: string;
+	childOverFive: boolean | null;
 	documents: Partial<Record<DocumentKey, ReviewFile>>;
 };
 
 const kkReviewDocuments: Array<{ key: DocumentKey; label: string; required: boolean }> = [
-	{ key: "ktp", label: "Buku Nikah / Akta Perkawinan atau Akta Perceraian", required: true },
-	{ key: "domisili", label: "Surat Keterangan Pindah / Pindah Datang", required: true },
+	{ key: "ktp", label: "Buku Nikah / Kutipan Akta Perkawinan atau Kutipan Akta Perceraian", required: true },
+	{ key: "domisili", label: "Surat Keterangan Pindah / Surat Keterangan Pindah Datang bagi penduduk yang pindah dalam Wilayah Negara Kesatuan Republik Indonesia", required: true },
 ];
 const kiaReviewDocuments: Array<{ key: DocumentKey; label: string; required: boolean }> = [
-	{ key: "ktp", label: "Fotocopy Kutipan Akta Kelahiran", required: true },
+	{ key: "ktp", label: "Fotokopi Kutipan Akta Kelahiran", required: true },
 	{ key: "npwp", label: "KK asli orang tua/wali", required: true },
 	{ key: "domisili", label: "KTP asli kedua orang tua/wali", required: true },
-	{ key: "foto", label: "Foto anak di atas 5 tahun", required: true },
+	{ key: "foto", label: "Untuk anak di atas 5 (lima) tahun harus melampirkan foto", required: true },
 ];
 
 function isReviewData(value: unknown): value is ReviewData {
 	if (typeof value !== "object" || value === null) return false;
 	const data = value as Record<string, unknown>;
-	if (typeof data.applicantName !== "string" || typeof data.phone !== "string" || typeof data.service !== "string" || typeof data.documents !== "object" || data.documents === null) return false;
+	if (typeof data.applicantName !== "string" || typeof data.phone !== "string" || typeof data.service !== "string" || !isActiveService(data.service) || typeof data.documents !== "object" || data.documents === null) return false;
+	if (data.service === "KIA" && typeof data.childOverFive !== "boolean") return false;
 	const documents = data.documents as Record<string, unknown>;
-	const requiredKeys: DocumentKey[] = data.service === "KIA"
-		? ["ktp", "npwp", "domisili", "foto"]
-		: ["ktp", "domisili"];
+	const childOverFive = typeof data.childOverFive === "boolean" ? data.childOverFive : null;
+	const requiredKeys = getRequiredDocumentKeys(data.service, childOverFive) ?? [];
 	return requiredKeys.every((key) => {
 		const document = documents[key];
 		return typeof document === "object" && document !== null && typeof (document as Record<string, unknown>).name === "string";
@@ -48,7 +49,11 @@ export default () => {
 	const [accepted, setAccepted] = useState(false);
 	const [previewName, setPreviewName] = useState<string | null>(null);
 	const [submitError, setSubmitError] = useState("");
-	const reviewDocuments = reviewData?.service === "KIA" ? kiaReviewDocuments : kkReviewDocuments;
+	const reviewDocuments = (reviewData?.service === "KIA" ? kiaReviewDocuments : kkReviewDocuments)
+		.map((document) => ({
+			...document,
+			required: document.key !== "foto" || reviewData?.childOverFive !== false,
+		}));
 	const uploadedCount = reviewData ? reviewDocuments.filter((document) => Boolean(reviewData.documents[document.key])).length : 0;
 	const requiredDocumentCount = reviewDocuments.filter((document) => document.required).length;
 	const optionalDocumentCount = reviewDocuments.length - requiredDocumentCount;
@@ -67,6 +72,7 @@ export default () => {
 			const application = await submitApplication({
 				phone: reviewData.phone,
 				service: reviewData.service,
+				childOverFive: reviewData.childOverFive,
 			}, reviewData.documents);
 			navigate("/P14KonfirmasiPengajuan", {
 				state: {
@@ -187,17 +193,6 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</button>
-								<div className="hidden">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/tx3mxekx_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
 								<button type="button" onClick={() => navigate("/P09ProfilPelamar")} className="flex shrink-0 items-center bg-white py-[3px] rounded-lg border-0 hover:bg-slate-50">
 									<span className="flex flex-col shrink-0 items-start bg-blue-100 text-blue-600 text-xs font-bold py-2.5 px-[9px] mr-3 rounded-[10px]">
 										{initials}

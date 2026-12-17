@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, apiRequest, reportApiError } from "./api";
+import type { DocumentKey } from "./applicationRequirements";
 
 export type ApplicationStatus = "Draft" | "Menunggu" | "Kurang" | "Lengkap" | "Ditolak";
-export type DocumentKey = "ktp" | "npwp" | "domisili" | "pernyataan" | "foto";
+export type { DocumentKey } from "./applicationRequirements";
 
 export type Application = {
 	id: string;
@@ -10,6 +11,7 @@ export type Application = {
 	applicantName: string;
 	phone: string;
 	service: string;
+	childOverFive?: boolean | null;
 	status: ApplicationStatus;
 	createdAt: string;
 	documents: Partial<Record<DocumentKey, string>>;
@@ -23,7 +25,7 @@ export function notifyApplicationsChanged() {
 }
 
 export async function saveApplicationDraft(
-	details: Pick<Application, "phone" | "service">,
+	details: Pick<Application, "phone" | "service"> & { childOverFive?: boolean | null },
 	documents: Partial<Record<DocumentKey, { name: string; file?: File }>>,
 ) {
 	const draftResponse = await apiRequest<{ application: Application }>("/applications/draft", {
@@ -46,7 +48,7 @@ export async function saveApplicationDraft(
 }
 
 export async function submitApplication(
-	details: Pick<Application, "phone" | "service">,
+	details: Pick<Application, "phone" | "service"> & { childOverFive?: boolean | null },
 	documents: Partial<Record<DocumentKey, { name: string; file?: File }>>,
 ) {
 	const draft = await saveApplicationDraft(details, documents);
@@ -77,7 +79,7 @@ export async function uploadApplicationDocument(applicationId: string, key: Docu
 	);
 }
 
-export async function downloadApplicationDocument(applicationId: string, key: DocumentKey, fileName: string) {
+export async function fetchApplicationDocument(applicationId: string, key: DocumentKey) {
 	const response = await fetch(
 		`/api/applications/${encodeURIComponent(applicationId)}/documents/${key}`,
 		{ credentials: "same-origin" },
@@ -89,7 +91,11 @@ export async function downloadApplicationDocument(applicationId: string, key: Do
 			: "Dokumen gagal diunduh.";
 		throw new ApiError(message, response.status);
 	}
-	const url = URL.createObjectURL(await response.blob());
+	return response.blob();
+}
+
+export async function downloadApplicationDocument(applicationId: string, key: DocumentKey, fileName: string) {
+	const url = URL.createObjectURL(await fetchApplicationDocument(applicationId, key));
 	const anchor = document.createElement("a");
 	anchor.href = url;
 	anchor.download = fileName;
@@ -99,10 +105,10 @@ export async function downloadApplicationDocument(applicationId: string, key: Do
 	window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export async function resubmitApplication(applicationId: string) {
+export async function resubmitApplication(applicationId: string, childOverFive?: boolean | null) {
 	const response = await apiRequest<{ application: Application }>(
 		`/applications/${encodeURIComponent(applicationId)}/resubmit`,
-		{ method: "POST" },
+		{ method: "POST", body: JSON.stringify({ childOverFive }) },
 	);
 	notifyApplicationsChanged();
 	return response.application;

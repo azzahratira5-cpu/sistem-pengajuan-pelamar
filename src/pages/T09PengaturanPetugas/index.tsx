@@ -135,7 +135,7 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/ip4tkj9a_expires_30_days.png"} 
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/logout" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
+							<Link to="/T10KeluarPetugas" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
 						</div>
 					</div>
 					<div className="flex flex-1 flex-col gap-8">

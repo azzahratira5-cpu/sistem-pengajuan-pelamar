@@ -53,7 +53,7 @@ export default function T07NotifikasiPetugas() {
 					<nav className="space-y-1">
 						<Link to="/T08ProfilPetugas" className="block rounded-lg px-3 py-3 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-blue-700">Profil saya</Link>
 						<Link to="/T09PengaturanPetugas" className="block rounded-lg px-3 py-3 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-blue-700">Pengaturan</Link>
-						<Link to="/logout" className="mt-4 block rounded-lg px-3 py-3 text-[13px] text-red-700 hover:bg-red-50">Keluar</Link>
+						<Link to="/T10KeluarPetugas" className="mt-4 block rounded-lg px-3 py-3 text-[13px] text-red-700 hover:bg-red-50">Keluar</Link>
 					</nav>
 					<div className="mt-auto rounded-xl bg-slate-50 p-4">
 						<p className="text-[13px] font-bold text-slate-900">Butuh bantuan?</p>

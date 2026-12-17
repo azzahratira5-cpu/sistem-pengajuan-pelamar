@@ -4,16 +4,17 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { apiRequest, getErrorMessage, reportApiError } from "../../data/api";
 import { saveApplicationDraft } from "../../data/applicationStore";
+import { getRequiredDocumentKeys, isActiveService, isDocumentKeyForService, type DocumentKey } from "../../data/applicationRequirements";
 export default () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { user } = useAuth();
-	type DocumentKey = "ktp" | "npwp" | "domisili" | "pernyataan" | "foto";
 	type UploadedFile = { name: string; file?: File };
 	type FormRouteState = {
 		applicantName?: string;
 		phone?: string;
 		service?: string;
+		childOverFive?: boolean | null;
 		documents?: Partial<Record<DocumentKey, UploadedFile>>;
 		openHelp?: boolean;
 	};
@@ -21,22 +22,29 @@ export default () => {
 		const state: unknown = location.state;
 		if (typeof state !== "object" || state === null) return {};
 		const values = state as Record<string, unknown>;
+		const service = values.service === "KK" || values.service === "KIA" ? values.service : undefined;
+		const documents = typeof values.documents === "object" && values.documents !== null
+			? Object.fromEntries(Object.entries(values.documents as Record<string, unknown>).filter(([key, document]) =>
+				isDocumentKeyForService(service ?? "KK", key)
+				&& typeof document === "object"
+				&& document !== null
+				&& typeof (document as Record<string, unknown>).name === "string",
+			)) as Partial<Record<DocumentKey, UploadedFile>>
+			: undefined;
 		return {
 			applicantName: typeof values.applicantName === "string" ? values.applicantName : undefined,
 			phone: typeof values.phone === "string" ? values.phone : undefined,
-			service: values.service === "KK" || values.service === "KIA" ? values.service : undefined,
-			documents: typeof values.documents === "object" && values.documents !== null
-				? values.documents as Partial<Record<DocumentKey, UploadedFile>>
-				: undefined,
+			service,
+			childOverFive: typeof values.childOverFive === "boolean" ? values.childOverFive : null,
+			documents,
 			openHelp: values.openHelp === true,
 		};
 	});
 	const [applicantName] = useState(user?.name ?? routeState.applicantName ?? "");
 	const [phone, setPhone] = useState(routeState.phone ?? user?.phone ?? "");
 	const [service, setService] = useState(routeState.service ?? "KK");
-	const requiredDocumentKeys: DocumentKey[] = service === "KIA"
-		? ["ktp", "npwp", "domisili", "foto"]
-		: ["ktp", "domisili"];
+	const [childOverFive, setChildOverFive] = useState<boolean | null>(routeState.childOverFive ?? null);
+	const requiredDocumentKeys = getRequiredDocumentKeys(service, childOverFive) ?? [];
 	const [uploadedFiles, setUploadedFiles] = useState<Partial<Record<DocumentKey, UploadedFile>>>(routeState.documents ?? {});
 	const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
 	const [draftMessage, setDraftMessage] = useState("");
@@ -44,19 +52,25 @@ export default () => {
 	const [helpOpen, setHelpOpen] = useState(routeState.openHelp ?? false);
 	const readyCount = requiredDocumentKeys.filter((key) => Boolean(uploadedFiles[key])).length;
 	const missingRequiredCount = requiredDocumentKeys.filter((key) => !uploadedFiles[key]).length;
-	const requiredDocumentsComplete = missingRequiredCount === 0;
+	const childAgeConfirmed = service !== "KIA" || childOverFive !== null;
+	const requiredDocumentsComplete = childAgeConfirmed && missingRequiredCount === 0;
 	const personalDetailsComplete = applicantName.trim().length > 0 && phone.replace(/\D/g, "").length >= 8;
 	const canReview = requiredDocumentsComplete && personalDetailsComplete;
 	const applicantInitials = applicantName.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "PL";
 
 	useEffect(() => {
-		if (routeState.service || routeState.phone || routeState.documents) return;
+		if (routeState.service || routeState.phone || routeState.documents || routeState.childOverFive !== null) return;
 		let active = true;
-		apiRequest<{ application: { applicantName: string; phone: string; service: string; documents: Partial<Record<DocumentKey, string>> } | null }>("/applications/draft")
+		apiRequest<{ application: { applicantName: string; phone: string; service: string; childOverFive: boolean | null; documents: Partial<Record<DocumentKey, string>> } | null }>("/applications/draft")
 			.then(({ application }) => {
 				if (!active || !application) return;
+				if (!isActiveService(application.service)) {
+					setDraftMessage("Draft ini menggunakan layanan yang sudah tidak tersedia. Silakan buat pengajuan KK atau KIA.");
+					return;
+				}
 				setPhone(application.phone);
 				setService(application.service);
+				setChildOverFive(application.childOverFive);
 				setUploadedFiles(Object.fromEntries(
 					Object.entries(application.documents).map(([key, name]) => [key, { name }]),
 				) as Partial<Record<DocumentKey, UploadedFile>>);
@@ -164,13 +178,13 @@ export default () => {
 
 	function goToReview() {
 		navigate("/P04TinjauDanKirimPengajuan", {
-			state: { applicantName, phone, service, documents: uploadedFiles },
+			state: { applicantName, phone, service, childOverFive, documents: uploadedFiles },
 		});
 	}
 
 	async function saveDraft() {
 		try {
-			await saveApplicationDraft({ phone, service }, uploadedFiles);
+			await saveApplicationDraft({ phone, service, childOverFive }, uploadedFiles);
 			setDraftMessage("Draft dan dokumen tersimpan di server.");
 		} catch (error) {
 			setDraftMessage(getErrorMessage(error, "Draft gagal disimpan ke server."));
@@ -273,17 +287,6 @@ export default () => {
 										Cari layanan / ID pengajuan
 									</span>
 								</button>
-								<div className="hidden">
-									<img
-										src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/l9cs2smu_expires_30_days.png"} 
-										className="w-5 h-5 mr-[7px] rounded-lg object-fill"
-									/>
-									<span className="text-slate-600 text-[11px] mr-[17px]" >
-										Notifikasi
-									</span>
-									<div className="bg-red-600 w-[7px] h-[7px] rounded">
-									</div>
-								</div>
 								<button type="button" onClick={() => navigate("/P09ProfilPelamar")} className="flex shrink-0 items-center bg-white py-[3px] rounded-lg border-0 hover:bg-slate-50">
 									<span className="flex flex-col shrink-0 items-start bg-blue-100 text-blue-600 text-xs font-bold py-2.5 px-[9px] mr-3 rounded-[10px]">
 										{applicantInitials}
@@ -363,15 +366,31 @@ export default () => {
 											<Link to="/P09ProfilPelamar" className="text-blue-600 hover:underline">Ubah profil ↗</Link>
 										</div>
 									</div>
+									{service === "KIA" && (
+										<label className="mb-[27px] grid gap-2 rounded-[10px] border border-solid border-[#DFE6F0] bg-white p-5 text-sm font-semibold text-slate-700">
+											Apakah anak berusia di atas 5 (lima) tahun?
+											<select
+												value={childOverFive === null ? "" : String(childOverFive)}
+												onChange={(event) => setChildOverFive(event.target.value === "" ? null : event.target.value === "true")}
+												className="rounded-[7px] border border-solid border-[#DFE6F0] bg-slate-50 p-3 text-xs font-normal"
+												required
+											>
+												<option value="">Pilih usia anak</option>
+												<option value="true">Ya, di atas 5 tahun</option>
+												<option value="false">Tidak, 5 tahun atau kurang</option>
+											</select>
+											<span className="text-xs font-normal text-slate-500">Foto hanya wajib jika anak berusia di atas 5 tahun.</span>
+										</label>
+									)}
 									<span className="text-gray-900 text-lg font-bold mb-[13px]" >
 										Checklist dokumen
 									</span>
 									<div className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
 											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
-												{service === "KIA" ? "1. Fotocopy Kutipan Akta Kelahiran" : "1. Buku Nikah / Kutipan Akta Perkawinan atau Akta Perceraian"}
+												{service === "KIA" ? "1. Fotokopi Kutipan Akta Kelahiran" : "1. Buku Nikah / Kutipan Akta Perkawinan atau Kutipan Akta Perceraian"}
 											</span>
-											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
+											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold">
 												Wajib *
 											</span>
 										</div>
@@ -385,10 +404,10 @@ export default () => {
 									<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
 											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
-												{service === "KIA" ? "2. KK asli orang tua/wali" : "2. KTP"}
+												2. KK asli orang tua/wali
 											</span>
-											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
-												Wajib *
+											<span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold ${childOverFive === true ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"}`}>
+												{childOverFive === true ? "Wajib *" : childOverFive === false ? "Tidak wajib" : "Pilih usia anak"}
 											</span>
 										</div>
 										<div className="flex flex-wrap items-center mb-2 ml-1 gap-3">
@@ -403,7 +422,9 @@ export default () => {
 									<div className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 										<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
 											<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
-												{service === "KIA" ? "3. KTP asli kedua orang tua/wali" : "2. Surat Keterangan Pindah / Pindah Datang"}
+												{service === "KIA"
+													? "3. KTP asli kedua orang tua/wali"
+													: "2. Surat Keterangan Pindah / Surat Keterangan Pindah Datang bagi penduduk yang pindah dalam Wilayah Negara Kesatuan Republik Indonesia."}
 											</span>
 											<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 												Wajib *
@@ -423,7 +444,7 @@ export default () => {
 											{service}
 										</span>
 										<span className="text-slate-500 text-xs mb-[26px] ml-5" >
-											{requiredDocumentKeys.length} checklist wajib
+											{service === "KIA" ? "4 syarat layanan" : "2 syarat layanan"}
 										</span>
 										<span className="text-gray-900 text-sm font-bold mb-4 ml-5">
 											{readyCount} dari {requiredDocumentKeys.length} dokumen wajib siap
@@ -458,7 +479,7 @@ export default () => {
 							<div style={{ display: service === "KIA" ? "flex" : "none" }} className="flex flex-col items-start self-stretch bg-white p-4 mb-[17px] rounded-[10px] border border-solid border-[#DFE6F0]">
 								<div className="flex items-start justify-between gap-4 self-stretch mb-3.5 px-1">
 									<span className="min-w-0 text-gray-900 text-sm font-bold leading-5" >
-										4. Foto anak untuk usia di atas 5 tahun
+										4. Untuk anak di atas 5 (lima) tahun harus melampirkan foto.
 									</span>
 									<span className="shrink-0 rounded-md bg-red-50 px-2 py-1 text-red-700 text-[10px] font-bold" >
 										Wajib *
@@ -475,6 +496,8 @@ export default () => {
 								<span className={canReview ? "text-green-700 text-xs" : "text-amber-800 text-xs"} role="status">
 									{!personalDetailsComplete
 										? "Lengkapi nama dan nomor telepon (minimal 8 digit)."
+										: !childAgeConfirmed
+											? "Pilih usia anak untuk memastikan persyaratan foto KIA."
 										: !requiredDocumentsComplete
 											? `Lengkapi ${missingRequiredCount} dokumen wajib yang belum diunggah.`
 											: "Semua data dan dokumen wajib siap ditinjau."}

@@ -63,8 +63,6 @@ function App() {
 			<Route path="/A03LupaKataSandi" element={<A03LupaKataSandi />} />
 			<Route path="/A05AturUlangKataSandi" element={<A05AturUlangKataSandi />} />
 			<Route path="/A06MasukPetugas" element={<A06MasukPetugas />} />
-			<Route path="/A07GagalMasukPelamar" element={<Navigate to="/A01MasukPelamar" replace />} />
-			<Route path="/A08GagalMasukPetugas" element={<Navigate to="/A06MasukPetugas" replace />} />
 			<Route path="/P01DashboardPelamar" element={<RequireRole role="applicant"><P01DashboardPelamar /></RequireRole>} />
 			<Route path="/P02KatalogLayanan" element={<RequireRole role="applicant"><P02KatalogLayanan /></RequireRole>} />
 			<Route path="/P03FormPengajuanLengkap" element={<RequireRole role="applicant"><P03FormPengajuanLengkap /></RequireRole>} />
@@ -88,6 +86,7 @@ function App() {
 			<Route path="/T09PengaturanPetugas" element={<RequireRole role="staff"><T09PengaturanPetugas /></RequireRole>} />
 			<Route path="/T10KeluarPetugas" element={<RequireRole role="staff"><T10KeluarPetugas /></RequireRole>} />
 			<Route path="/T11KonfirmasiPermintaanPerbaikan" element={<RequireRole role="staff"><T11KonfirmasiPermintaanPerbaikan /></RequireRole>} />
+			<Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

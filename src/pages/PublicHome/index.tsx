@@ -63,7 +63,7 @@ export default function PublicHome() {
 						<form onSubmit={checkStatus} className="space-y-4">
 							<label className="block text-sm font-semibold text-slate-700">
 								ID permohonan
-								<input required value={applicationId} onChange={(event) => setApplicationId(event.target.value)} placeholder="Contoh: IU-2026-123456-abc" className="mt-2 block w-full rounded-lg border border-[#DFE6F0] px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+								<input required value={applicationId} onChange={(event) => setApplicationId(event.target.value)} placeholder="Contoh: KK-2026-123456-abc" className="mt-2 block w-full rounded-lg border border-[#DFE6F0] px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
 							</label>
 							<label className="block text-sm font-semibold text-slate-700">
 								Email akun

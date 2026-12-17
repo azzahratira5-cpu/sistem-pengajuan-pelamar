@@ -168,13 +168,13 @@ export default () => {
 										Pelayanan pembuatan atau perubahan Kartu Keluarga.
 									</span>
 									<span className="text-gray-900 text-sm font-bold mb-[17px] ml-6" >
-										Persyaratan dokumen
+										Persyaratan dokumen (2 syarat)
 									</span>
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
-										✓   Buku Nikah / Kutipan Akta Perkawinan atau Akta Perceraian · Wajib
+										✓   Buku Nikah / Kutipan Akta Perkawinan atau Kutipan Akta Perceraian · Wajib
 									</span>
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
-										✓   Surat Keterangan Pindah / Pindah Datang · Wajib
+										✓   Surat Keterangan Pindah / Surat Keterangan Pindah Datang bagi penduduk yang pindah dalam Wilayah Negara Kesatuan Republik Indonesia · Wajib
 									</span>
 									<button className="mt-auto flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
 										onClick={()=>navigate("/P03FormPengajuanLengkap", { state: { service: "KK" } })}>
@@ -194,10 +194,10 @@ export default () => {
 										Pelayanan penerbitan Kartu Identitas Anak.
 									</span>
 									<span className="text-gray-900 text-sm font-bold mb-[17px] ml-6" >
-										Persyaratan dokumen
+										Persyaratan dokumen (4 syarat)
 									</span>
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
-										✓   Fotocopy Kutipan Akta Kelahiran · Wajib
+										✓   Fotokopi Kutipan Akta Kelahiran · Wajib
 									</span>
 									<span className="text-slate-600 text-[13px] mb-[9px] ml-6" >
 										✓   KK asli orang tua/wali · Wajib
@@ -206,7 +206,7 @@ export default () => {
 										✓   KTP asli kedua orang tua/wali · Wajib
 									</span>
 									<span className="text-slate-600 text-[13px] mb-8 ml-6" >
-										✓   Foto untuk anak di atas 5 tahun · Wajib
+										✓   Untuk anak di atas 5 (lima) tahun harus melampirkan foto · Wajib jika berlaku
 									</span>
 									<button className="mt-auto flex flex-col items-center self-stretch bg-blue-600 text-left py-[11px] ml-6 rounded-[7px] border-0"
 										onClick={()=>navigate("/P03FormPengajuanLengkap", { state: { service: "KIA" } })}>

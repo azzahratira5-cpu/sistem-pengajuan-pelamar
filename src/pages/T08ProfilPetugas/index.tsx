@@ -111,7 +111,7 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/f1w2u7vb_expires_30_days.png"} 
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/logout" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
+							<Link to="/T10KeluarPetugas" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
 						</div>
 					</div>
 					<div className="flex flex-col bg-white w-[1192px] absolute top-0 right-[-32px] pt-4 gap-[15px]">
@@ -318,7 +318,7 @@ export default () => {
 						<span className="text-slate-700 text-[13px] mb-[34px] ml-5" >
 							Pusat bantuan ↗
 						</span>
-						<Link to="/logout" className="text-red-700 text-[13px] mb-[46px] ml-5" >
+						<Link to="/T10KeluarPetugas" className="text-red-700 text-[13px] mb-[46px] ml-5" >
 							Keluar
 						</Link>
 					</div>

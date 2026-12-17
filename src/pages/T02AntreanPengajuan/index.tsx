@@ -3,12 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useApplications } from "../../data/applicationStore";
 import { useAuth } from "../../auth/AuthContext";
+import { getRequiredDocumentKeys, isActiveService } from "../../data/applicationRequirements";
 export default () => {
 	const navigate = useNavigate();
 	const { user } = useAuth();
 	const accountName = user?.name?.trim() || "Petugas";
 	const accountInitials = accountName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-	const applications = useApplications();
+	const applications = useApplications().filter((application) => isActiveService(application.service));
 	const [statusFilter, setStatusFilter] = useState("Semua");
 	const [serviceFilter, setServiceFilter] = useState("Semua layanan");
 	const [dateFilter, setDateFilter] = useState("Semua tanggal");
@@ -29,14 +30,19 @@ export default () => {
 			(serviceFilter === "Semua layanan" || serviceFilter === service) &&
 			matchesDate;
 	};
-	const submittedItems = applications.map((application) => ({
-		name: application.applicantName,
-		id: application.id,
-		service: application.service,
-		status: application.status,
-		daysAgo: Math.max(0, Math.floor((Date.now() - new Date(application.createdAt).getTime()) / 86400000)),
-		applicationId: application.id,
-	}));
+	const submittedItems = applications.map((application) => {
+		const requiredKeys = getRequiredDocumentKeys(application.service, application.childOverFive ?? null) ?? [];
+		return {
+			name: application.applicantName,
+			id: application.id,
+			service: application.service,
+			status: application.status,
+			daysAgo: Math.max(0, Math.floor((Date.now() - new Date(application.createdAt).getTime()) / 86400000)),
+			applicationId: application.id,
+			uploadedRequiredCount: requiredKeys.filter((key) => Boolean(application.documents[key])).length,
+			requiredDocumentCount: requiredKeys.length,
+		};
+	});
 	const visibleItems = submittedItems.filter((item) => matchesFilter(
 		`${item.name} ${item.id}`, item.status, item.service, item.daysAgo,
 	));
@@ -140,7 +146,7 @@ export default () => {
 								src={"https://storage.googleapis.com/tagjs-prod.appspot.com/v1/yvEs3s53ft/9rbsxh2b_expires_30_days.png"} 
 								className="w-5 h-5 ml-[13px] mr-3 rounded-lg object-fill"
 							/>
-							<Link to="/logout" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
+							<Link to="/T10KeluarPetugas" className="flex-1 self-stretch text-red-700 bg-transparent text-[13px] py-[13px] mr-1 border-0 hover:text-blue-600">Keluar</Link>
 						</div>
 					</div>
 					<div className="flex flex-1 flex-col gap-8">
@@ -233,8 +239,8 @@ export default () => {
 									/>
 									<select aria-label="Filter layanan" value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)} className="bg-white text-slate-700 text-xs py-[11px] px-4 mr-4 rounded-[7px] border border-solid border-[#DFE6F0]">
 										<option>Semua layanan</option>
-										<option>Izin Usaha</option>
-										<option>Surat Keterangan</option>
+										<option>KK</option>
+										<option>KIA</option>
 									</select>
 									<select aria-label="Filter tanggal" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="bg-white text-slate-700 text-xs py-[11px] px-4 mr-4 rounded-[7px] border border-solid border-[#DFE6F0]">
 										<option>Semua tanggal</option>
@@ -294,7 +300,7 @@ export default () => {
 												{application ? new Date(application.createdAt).toLocaleString("id-ID") : ""}
 											</span>
 											<span className="text-slate-600 text-xs mr-[136px]">
-												{Object.keys(application?.documents ?? {}).length}/5
+												{item.uploadedRequiredCount}/{item.requiredDocumentCount}
 											</span>
 											<span className="text-amber-800 text-[11px] font-bold mr-[88px]">{item.status}</span>
 											<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={() => navigate("/T03VerifikasiDokumen", { state: { applicationId: item.applicationId } })}>
@@ -303,203 +309,6 @@ export default () => {
 										</div>
 									);
 								})}
-								<div style={{ display: matchesFilter("Budi Santoso IU-2026-0142", "Kurang", "Izin Usaha", 0) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-start gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Budi Santoso
-										</span>
-										<span className="text-slate-500 text-[10px] mr-4" >
-											IU-2026-0142
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs" >
-										Izin Usaha
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[120px]" >
-										17 Nov, 08.15
-									</span>
-									<span className="text-slate-600 text-xs mr-[136px]" >
-										2/5
-									</span>
-									<button className="flex flex-col shrink-0 items-start bg-orange-50 text-left py-[5px] px-3 mr-[102px] rounded-md border-0"
-										onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										<span className="text-orange-800 text-[11px] font-bold" >
-											Kurang
-										</span>
-									</button>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[11px] mx-5">
-								</div>
-								<div style={{ display: matchesFilter("Andi Wijaya IU-2026-0137", "Menunggu", "Izin Usaha", 0) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-center gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Andi Wijaya
-										</span>
-										<span className="text-slate-500 text-[10px]" >
-											IU-2026-0137
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs" >
-										Izin Usaha
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[119px]" >
-										17 Nov, 07.30
-									</span>
-									<span className="text-slate-600 text-xs mr-[136px]" >
-										0/5
-									</span>
-									<button className="flex flex-col shrink-0 items-start bg-amber-100 text-left py-[5px] px-3 mr-[88px] rounded-md border-0"
-										onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										<span className="text-amber-800 text-[11px] font-bold" >
-											Menunggu
-										</span>
-									</button>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[11px] mx-5">
-								</div>
-								<div style={{ display: matchesFilter("Dewi Lestari SK-2026-0092", "Menunggu", "Surat Keterangan", 1) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-center gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Dewi Lestari
-										</span>
-										<span className="text-slate-500 text-[10px]" >
-											SK-2026-0092
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[107px]" >
-										Surat Keterangan
-									</span>
-									<span className="text-slate-600 text-xs mr-[122px]" >
-										16 Nov, 15.10
-									</span>
-									<span className="text-slate-600 text-xs mr-[136px]" >
-										0/3
-									</span>
-									<button className="flex flex-col shrink-0 items-start bg-amber-100 text-left py-[5px] px-3 mr-[88px] rounded-md border-0"
-										onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										<span className="text-amber-800 text-[11px] font-bold" >
-											Menunggu
-										</span>
-									</button>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[11px] mx-5">
-								</div>
-								<div style={{ display: matchesFilter("Ahmad Fauzi IU-2026-0136", "Menunggu", "Izin Usaha", 1) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-start gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Ahmad Fauzi
-										</span>
-										<span className="text-slate-500 text-[10px] mr-[15px]" >
-											IU-2026-0136
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs" >
-										Izin Usaha
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[118px]" >
-										16 Nov, 14.40
-									</span>
-									<span className="text-slate-600 text-xs mr-[136px]" >
-										0/5
-									</span>
-									<button className="flex flex-col shrink-0 items-start bg-amber-100 text-left py-[5px] px-3 mr-[88px] rounded-md border-0"
-										onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										<span className="text-amber-800 text-[11px] font-bold" >
-											Menunggu
-										</span>
-									</button>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[11px] mx-5">
-								</div>
-								<div style={{ display: matchesFilter("Siti Aminah SK-2026-0090", "Lengkap", "Surat Keterangan", 3) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-center gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Siti Aminah
-										</span>
-										<span className="text-slate-500 text-[10px]" >
-											SK-2026-0090
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[107px]" >
-										Surat Keterangan
-									</span>
-									<span className="text-slate-600 text-xs mr-[120px]" >
-										14 Nov, 09.12
-									</span>
-									<span className="text-slate-600 text-xs mr-[136px]" >
-										3/3
-									</span>
-									<button className="flex flex-col shrink-0 items-start bg-green-100 text-left py-[5px] px-3 mr-[95px] rounded-md border-0"
-										onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										<span className="text-green-800 text-[11px] font-bold" >
-											Lengkap
-										</span>
-									</button>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
-								<div className="self-stretch bg-slate-200 h-[1px] mb-[11px] mx-5">
-								</div>
-								<div style={{ display: matchesFilter("Budi Santoso IU-2026-0120", "Ditolak", "Izin Usaha", 12) ? undefined : "none" }} className="flex items-center self-stretch mb-[18px] ml-5 mr-[76px]">
-									<div className="flex flex-col shrink-0 items-start gap-1.5">
-										<span className="text-gray-900 text-[13px] font-bold" >
-											Budi Santoso
-										</span>
-										<span className="text-slate-500 text-[10px] mr-4" >
-											IU-2026-0120
-										</span>
-									</div>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs" >
-										Izin Usaha
-									</span>
-									<div className="flex-1 self-stretch">
-									</div>
-									<span className="text-slate-600 text-xs mr-[117px]" >
-										05 Nov, 10.00
-									</span>
-									<span className="text-slate-600 text-xs mr-[138px]" >
-										1/5
-									</span>
-									<div className="flex flex-col shrink-0 items-start bg-red-100 py-[5px] pl-3 pr-[27px] mr-[95px] rounded-md">
-										<span className="text-red-800 text-[11px] font-bold" >
-											Ditolak
-										</span>
-									</div>
-									<button type="button" className="text-blue-600 text-xs font-bold hover:underline" onClick={()=>navigate("/T03VerifikasiDokumen")}>
-										Detail →
-									</button>
-								</div>
 								<div className="self-stretch bg-slate-200 h-[1px] mb-[43px] mx-5">
 								</div>
 								<div className="flex justify-between items-center self-stretch mb-[23px] ml-5 mr-[105px]">
